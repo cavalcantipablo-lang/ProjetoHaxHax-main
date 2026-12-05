@@ -1,4 +1,4 @@
-package soccerHeads;
+package haxHax;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
@@ -6,8 +6,7 @@ import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
-public class JogoSoccerHeads extends JPanel {
-
+public class JogoHaxHax extends JPanel {
     public static final int LARGURA = 960;
     public static final int ALTURA = 540;
 
@@ -16,7 +15,7 @@ public class JogoSoccerHeads extends JPanel {
     private int opcao = 0;
     private Timer timer;
 
-    public JogoSoccerHeads() {
+    public JogoHaxHax() {
         setPreferredSize(new Dimension(LARGURA, ALTURA));
         setFocusable(true);
 
@@ -27,7 +26,7 @@ public class JogoSoccerHeads extends JPanel {
             }
         });
 
-        // Aqui e meio que os fps, com 16ms
+        // FPS -> 16ms
         timer = new Timer(16, e -> {
             atualizar();
             repaint();
@@ -40,7 +39,7 @@ public class JogoSoccerHeads extends JPanel {
 
     private void atualizar() {
         if (estado == Estado.JOGANDO) {
-            // A partida vai entrar aqui depois, com os jogadores e tals.
+            // 'Partida' entra aqui depois, com os jogadores, etc.
         }
     }
 
@@ -66,7 +65,7 @@ public class JogoSoccerHeads extends JPanel {
         g.fillRect(0, 0, LARGURA, ALTURA);
 
         g.setColor(Color.WHITE);
-        textoCentral(g, "SOCCER HEADS", new Font("Monospaced", Font.BOLD, 30), -120);
+        textoCentral(g, "HAXHAX", new Font("Monospaced", Font.BOLD, 30), -120);
 
         Font fonte = new Font("Monospaced", Font.PLAIN, 28);
         for (int i = 0; i < opcoes.length; i++) {
@@ -85,7 +84,7 @@ public class JogoSoccerHeads extends JPanel {
         g.fillRect(0, 0, LARGURA, ALTURA);
 
         g.setColor(Color.WHITE);
-        g.drawString("Partida (ESC pausa)", 20, 20);
+        g.drawString("Partida ('ESC' -> Pausar)", 20, 20);
     }
 
     private void desenharPausa(Graphics2D g) {
@@ -94,7 +93,7 @@ public class JogoSoccerHeads extends JPanel {
 
         g.setColor(Color.WHITE);
         textoCentral(g, "PAUSADO", new Font("Monospaced", Font.BOLD, 40), 0);
-        textoCentral(g, "ESC continua | M menu", new Font("Monospaced", Font.PLAIN, 20), 50);
+        textoCentral(g, "'ESC' -> Continuar | 'M' -> Ir para Menu", new Font("Monospaced", Font.PLAIN, 20), 50);
     }
 
     private void textoCentral(Graphics2D g, String texto, Font fonte, int deslocY) {
