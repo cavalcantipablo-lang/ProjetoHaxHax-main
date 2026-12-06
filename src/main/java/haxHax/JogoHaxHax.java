@@ -1,5 +1,9 @@
 package haxHax;
 
+import haxHax.fase.Fase;
+import haxHax.fase.FaseFinal;
+import haxHax.fase.FaseSemifinal;
+
 import javax.swing.JPanel;
 import javax.swing.Timer;
 import java.awt.*;
@@ -24,6 +28,10 @@ public class JogoHaxHax extends JPanel {
     private int moedas = 0;
     private BufferedImage imagemMoeda;
     private int abaLoja = 0;
+
+
+    private Fase fase = new FaseSemifinal();
+    // aqui entram o personagem, a bola e o inimigo com os atributos da partida
 
     public JogoHaxHax() {
         setPreferredSize(new Dimension(LARGURA, ALTURA));
@@ -55,7 +63,9 @@ public class JogoHaxHax extends JPanel {
 
     private void atualizar() {
         if (estado == Estado.JOGANDO) {
-            // 'Partida' entra aqui depois, com os jogadores, etc.
+            fase.atualizar();   // >>> NOVO
+            // aqui entra o movimento do personagem da bola e da IA do inimigo
+            // aqui entram placar e tempo
         }
     }
 
@@ -126,7 +136,7 @@ public class JogoHaxHax extends JPanel {
         g.setFont(new Font("Monospaced", Font.BOLD, 40));
         g.drawString("LOJA", 40, 55);
 
-        // contador de moedas
+        // contador de moeda
         if (imagemMoeda != null) {
             g.drawImage(imagemMoeda, LARGURA - 150, 15, 40, 40, null);
         }
@@ -134,7 +144,7 @@ public class JogoHaxHax extends JPanel {
         g.setColor(Color.YELLOW);
         g.drawString("x " + moedas, LARGURA - 100, 45);
 
-        // As abas
+        // As aba
         String[] abas = {"PODERES", "SKINS"};
         g.setFont(new Font("Monospaced", Font.BOLD, 26));
         FontMetrics fm = g.getFontMetrics();
@@ -142,14 +152,14 @@ public class JogoHaxHax extends JPanel {
             int x = 40 + i * 220;
             if (i == abaLoja) {
                 g.setColor(Color.YELLOW);
-                g.fillRect(x, 120, fm.stringWidth(abas[i]), 4);   // sublinhado
+                g.fillRect(x, 120, fm.stringWidth(abas[i]), 4);
             } else {
                 g.setColor(Color.LIGHT_GRAY);
             }
             g.drawString(abas[i], x, 112);
         }
 
-        // conteudo da aba (para colocar tanto os poderes quanto as skins)
+        // conteudo da aba
         g.setColor(Color.WHITE);
         if (abaLoja == 0) {
             textoCentral(g, "Poderes em breve", new Font("Monospaced", Font.BOLD, 24), 0);
@@ -161,12 +171,18 @@ public class JogoHaxHax extends JPanel {
                 new Font("Monospaced", Font.BOLD, 18), 230);
     }
 
+
     private void desenharPartida(Graphics2D g) {
-        g.setColor(new Color(30, 130, 60));
+        g.setColor(new Color(20, 70, 35));
         g.fillRect(0, 0, LARGURA, ALTURA);
 
+        // contador da fase
         g.setColor(Color.WHITE);
-        g.drawString("Partida ('ESC' -> Pausar)", 20, 20);
+        textoCentral(g, fase.getNumero(), new Font("Monospaced", Font.BOLD, 40), -230);
+        textoCentral(g, fase.getNome(), new Font("Monospaced", Font.BOLD, 18), -205);
+
+        fase.desenhar(g);
+        // aqui vai entra o HUD com os placar, tempo, barra de poder se quiser pode alterar as coisas tbm
     }
 
     private void desenharPausa(Graphics2D g) {
@@ -205,7 +221,7 @@ public class JogoHaxHax extends JPanel {
                     System.exit(0);
                 }
             }
-        } else if (estado == Estado.MODOS) {        // Adicionado
+        } else if (estado == Estado.MODOS) {
             if (tecla == KeyEvent.VK_UP) {
                 opcaoModo--;
                 if (opcaoModo < 0) {
@@ -218,6 +234,7 @@ public class JogoHaxHax extends JPanel {
                 }
             } else if (tecla == KeyEvent.VK_ENTER) {
                 if (opcaoModo == 0) {
+                    fase = new FaseSemifinal();
                     estado = Estado.JOGANDO;
                 } else {
                     estado = Estado.LOJA;
@@ -235,6 +252,10 @@ public class JogoHaxHax extends JPanel {
         } else if (estado == Estado.JOGANDO) {
             if (tecla == KeyEvent.VK_ESCAPE) {
                 estado = Estado.PAUSADO;
+            } else if (tecla == KeyEvent.VK_1) {    //TEMPORARIO so para testar pra alternar entre as fases
+                fase = new FaseSemifinal();
+            } else if (tecla == KeyEvent.VK_2) {    //TEMPORARIO so para testar alternar fase clica 1 ou 2 pra mudar
+                fase = new FaseFinal();
             }
         } else if (estado == Estado.PAUSADO) {
             if (tecla == KeyEvent.VK_ESCAPE) {
