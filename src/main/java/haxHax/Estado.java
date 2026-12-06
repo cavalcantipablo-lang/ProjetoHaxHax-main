@@ -1,5 +1,5 @@
 package haxHax;
 
 public enum Estado {
-    MENU, JOGANDO, PAUSADO, FIM
+    MENU, MODOS, LOJA, JOGANDO, PAUSADO, FIM
 }
