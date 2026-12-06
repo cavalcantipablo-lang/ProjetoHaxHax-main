@@ -23,6 +23,7 @@ public class JogoHaxHax extends JPanel {
     private int opcaoModo = 0;
     private int moedas = 0;
     private BufferedImage imagemMoeda;
+    private int abaLoja = 0;
 
     public JogoHaxHax() {
         setPreferredSize(new Dimension(LARGURA, ALTURA));
@@ -122,18 +123,42 @@ public class JogoHaxHax extends JPanel {
         g.fillRect(0, 0, LARGURA, ALTURA);
 
         g.setColor(Color.WHITE);
-        textoCentral(g, "LOJA", new Font("Monospaced", Font.BOLD, 40), -200);
+        g.setFont(new Font("Monospaced", Font.BOLD, 40));
+        g.drawString("LOJA", 40, 55);
 
+        // contador de moedas
         if (imagemMoeda != null) {
-            g.drawImage(imagemMoeda, LARGURA -150, 15, 40, 40, null);
+            g.drawImage(imagemMoeda, LARGURA - 150, 15, 40, 40, null);
         }
-
         g.setFont(new Font("Monospaced", Font.BOLD, 28));
         g.setColor(Color.YELLOW);
         g.drawString("x " + moedas, LARGURA - 100, 45);
 
+        // As abas
+        String[] abas = {"PODERES", "SKINS"};
+        g.setFont(new Font("Monospaced", Font.BOLD, 26));
+        FontMetrics fm = g.getFontMetrics();
+        for (int i = 0; i < abas.length; i++) {
+            int x = 40 + i * 220;
+            if (i == abaLoja) {
+                g.setColor(Color.YELLOW);
+                g.fillRect(x, 120, fm.stringWidth(abas[i]), 4);   // sublinhado
+            } else {
+                g.setColor(Color.LIGHT_GRAY);
+            }
+            g.drawString(abas[i], x, 112);
+        }
+
+        // conteudo da aba (para colocar tanto os poderes quanto as skins)
         g.setColor(Color.WHITE);
-        textoCentral(g, "'ESC' -> Voltar", new Font("Monospaced", Font.BOLD, 20), 200);
+        if (abaLoja == 0) {
+            textoCentral(g, "Poderes em breve", new Font("Monospaced", Font.BOLD, 24), 0);
+        } else {
+            textoCentral(g, "Skins em breve", new Font("Monospaced", Font.BOLD, 24), 0);
+        }
+
+        textoCentral(g, "Setas <- -> trocam de aba | 'ESC' -> Voltar",
+                new Font("Monospaced", Font.BOLD, 18), 230);
     }
 
     private void desenharPartida(Graphics2D g) {
@@ -180,7 +205,7 @@ public class JogoHaxHax extends JPanel {
                     System.exit(0);
                 }
             }
-        }else if (estado == Estado.MODOS) {        // Adicionado
+        } else if (estado == Estado.MODOS) {        // Adicionado
             if (tecla == KeyEvent.VK_UP) {
                 opcaoModo--;
                 if (opcaoModo < 0) {
@@ -201,8 +226,10 @@ public class JogoHaxHax extends JPanel {
                 estado = Estado.MENU;
             }
 
-        } else if (estado == Estado.LOJA) {         // Adicionado
-            if (tecla == KeyEvent.VK_ESCAPE) {
+        } else if (estado == Estado.LOJA) {
+            if (tecla == KeyEvent.VK_LEFT || tecla == KeyEvent.VK_RIGHT) {
+                abaLoja = (abaLoja + 1) % 2;
+            } else if (tecla == KeyEvent.VK_ESCAPE) {
                 estado = Estado.MODOS;
             }
         } else if (estado == Estado.JOGANDO) {
