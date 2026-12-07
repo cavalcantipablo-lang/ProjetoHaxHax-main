@@ -3,21 +3,25 @@ package haxHax.fase;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Stroke;
 
+// Representa a estrutura base e o espaço do campo
 public abstract class Fase {
+    protected static final int RAIO_CIRCULO_CENTRAL = 70;
+    protected static final int RAIO_PONTO_CENTRAL = 4;
+    protected static final int PROFUNDIDADE_GOL = 25;
+    protected static final int RAIO_TRAVE = 6;
+    protected static final float ESPESSURA_LINHA_CAMPO = 3.0f;
+    protected static final Color COR_REDE_GOL = new Color(0, 0, 0, 80);
 
-    private String numero;
-    private String nome;
-    private int campoX;
-    private int campoY;
-    private int campoLargura;
-    private int campoAltura;
-    private int golAltura;
-    private Color corCampo;
-
-    // aqui entra a bola ela comeca
-    // aqui entram os jogadores posicao inicial de cada um deles
-    // aqui entra o inimigo a ia
+    private final String numero;
+    private final String nome;
+    private final int campoX;
+    private final int campoY;
+    private final int campoLargura;
+    private final int campoAltura;
+    private final int golAltura;
+    private final Color corCampo;
 
     public Fase(String numero, String nome, int campoX, int campoY,
                 int campoLargura, int campoAltura, int golAltura, Color corCampo) {
@@ -29,44 +33,72 @@ public abstract class Fase {
         this.campoAltura = campoAltura;
         this.golAltura = golAltura;
         this.corCampo = corCampo;
+
+        configurarCenario();
     }
 
+    // Inicializa posições; obstáculos; dificuldade de IA
+    protected abstract void configurarCenario();
+
+    // Atualiza (o que tem indicado acima) a cada frame
     public void atualizar() {
-        // aqui entra a atualizacao da bola, do personagem e do inimigo
-        // aqui entra a colisao deles com as paredes e as trave
+        // Espaço para atualizações de jogador, bola, inimigo, itens e colisões
     }
 
+    // Renderiza os elementos em campo
     public void desenhar(Graphics2D g) {
+        Stroke tracoOriginal = g.getStroke();
+
+        desenharGramadoEMarcacoes(g);
+        desenharGolsETraves(g);
+
+        g.setStroke(tracoOriginal);
+    }
+
+    private void desenharGramadoEMarcacoes(Graphics2D g) {
         g.setColor(corCampo);
         g.fillRect(campoX, campoY, campoLargura, campoAltura);
 
         g.setColor(Color.WHITE);
-        g.setStroke(new BasicStroke(3));
+        g.setStroke(new BasicStroke(ESPESSURA_LINHA_CAMPO));
         g.drawRect(campoX, campoY, campoLargura, campoAltura);
 
         int meioX = campoX + campoLargura / 2;
         int meioY = campoY + campoAltura / 2;
+        int diametroCentral = RAIO_CIRCULO_CENTRAL * 2;
+        int diametroPonto = RAIO_PONTO_CENTRAL * 2;
+
         g.drawLine(meioX, campoY, meioX, campoY + campoAltura);
-        g.drawOval(meioX - 70, meioY - 70, 140, 140);
-        g.fillOval(meioX - 4, meioY - 4, 8, 8);
+        g.drawOval(meioX - RAIO_CIRCULO_CENTRAL, meioY - RAIO_CIRCULO_CENTRAL, diametroCentral, diametroCentral);
+        g.fillOval(meioX - RAIO_PONTO_CENTRAL, meioY - RAIO_PONTO_CENTRAL, diametroPonto, diametroPonto);
+    }
 
+    private void desenharGolsETraves(Graphics2D g) {
+        int golY = getGolY();
+        int xGolEsquerdo = campoX - PROFUNDIDADE_GOL;
+        int xGolDireito = campoX + campoLargura;
 
-        int golY = campoY + (campoAltura - golAltura) / 2;
-        g.setColor(new Color(0, 0, 0, 80));
-        g.fillRect(campoX - 25, golY, 25, golAltura);
-        g.fillRect(campoX + campoLargura, golY, 25, golAltura);
+        g.setColor(COR_REDE_GOL);
+        g.fillRect(xGolEsquerdo, golY, PROFUNDIDADE_GOL, golAltura);
+        g.fillRect(xGolDireito, golY, PROFUNDIDADE_GOL, golAltura);
+
         g.setColor(Color.WHITE);
-        g.drawRect(campoX - 25, golY, 25, golAltura);
-        g.drawRect(campoX + campoLargura, golY, 25, golAltura);
+        g.drawRect(xGolEsquerdo, golY, PROFUNDIDADE_GOL, golAltura);
+        g.drawRect(xGolDireito, golY, PROFUNDIDADE_GOL, golAltura);
 
+        desenharTrave(g, campoX, golY);
+        desenharTrave(g, campoX, golY + golAltura);
+        desenharTrave(g, xGolDireito, golY);
+        desenharTrave(g, xGolDireito, golY + golAltura);
+    }
 
-        g.fillOval(campoX - 6, golY - 6, 12, 12);
-        g.fillOval(campoX - 6, golY + golAltura - 6, 12, 12);
-        g.fillOval(campoX + campoLargura - 6, golY - 6, 12, 12);
-        g.fillOval(campoX + campoLargura - 6, golY + golAltura - 6, 12, 12);
-        g.setStroke(new BasicStroke(1));
+    private void desenharTrave(Graphics2D g, int centroX, int centroY) {
+        int diametroTrave = RAIO_TRAVE * 2;
+        g.fillOval(centroX - RAIO_TRAVE, centroY - RAIO_TRAVE, diametroTrave, diametroTrave);
+    }
 
-        // aqui entram a bola, o personagem e o inimigo desenhado no campo
+    public int getGolY() {
+        return campoY + (campoAltura - golAltura) / 2;
     }
 
     public String getNumero() {
