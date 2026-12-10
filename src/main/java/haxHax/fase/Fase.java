@@ -128,4 +128,12 @@ public abstract class Fase {
     public int getGolAltura() {
         return golAltura;
     }
+
+    public int getProfundidadeGol() {
+        return PROFUNDIDADE_GOL;
+    }
+
+    public int getRaioTrave() {
+        return RAIO_TRAVE;
+    }
 }

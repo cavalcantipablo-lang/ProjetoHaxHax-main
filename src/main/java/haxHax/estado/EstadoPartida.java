@@ -10,6 +10,8 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
+import haxHax.partida.Partida;
+
 // Responsável pela execução da partida, HUD e controle da fase
 public class EstadoPartida extends EstadoJogo {
     private static final Color COR_FUNDO_PARTIDA = new Color(20, 70, 35);
@@ -20,15 +22,17 @@ public class EstadoPartida extends EstadoJogo {
     private static final Font FONTE_NOME_FASE = new Font(NOME_FONTE_PADRAO, Font.BOLD, 18);
 
     private Fase faseAtual;
+    private Partida partida;
 
     public EstadoPartida(JogoHaxHax jogo, Fase faseInicial) {
         super(jogo);
         this.faseAtual = faseInicial;
+        this.partida = new Partida(faseInicial);
     }
 
     @Override
     public void atualizar() {
-        faseAtual.atualizar();
+        partida.atualizar();
     }
 
     @Override
@@ -36,7 +40,7 @@ public class EstadoPartida extends EstadoJogo {
         limparTela(g, COR_FUNDO_PARTIDA);
 
         desenharCabecalhoFase(g);
-        faseAtual.desenhar(g);
+        partida.desenhar(g);
     }
 
     private void desenharCabecalhoFase(Graphics2D g) {
@@ -49,12 +53,26 @@ public class EstadoPartida extends EstadoJogo {
     public void teclaPressionada(int codigoTecla) {
         if (codigoTecla == KeyEvent.VK_ESCAPE) {
             jogo.trocarEstado(new EstadoPausado(jogo, this));
-        } else if (codigoTecla == KeyEvent.VK_1) {
-            // Para testar trocas de fase
-            this.faseAtual = new FaseSemifinal();
-        } else if (codigoTecla == KeyEvent.VK_2) {
-            // Para testar trocas de fases
-            this.faseAtual = new FaseFinal();
+            return;
         }
+
+        if (codigoTecla == KeyEvent.VK_1) {
+            faseAtual = new FaseSemifinal();
+            partida = new Partida(faseAtual);
+            return;
+        }
+
+        if (codigoTecla == KeyEvent.VK_2) {
+            faseAtual = new FaseFinal();
+            partida = new Partida(faseAtual);
+            return;
+        }
+
+        partida.teclaPressionada(codigoTecla);
+    }
+
+    @Override
+    public void teclaSolta(int codigoTecla) {
+        partida.teclaSolta(codigoTecla);
     }
 }
