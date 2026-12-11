@@ -2,6 +2,8 @@ package haxHax;
 
 import haxHax.estado.EstadoJogo;
 import haxHax.estado.EstadoMenu;
+import haxHax.loja.Skin;
+import haxHax.util.RecursosVisuais;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
@@ -23,12 +25,18 @@ public class JogoHaxHax extends JPanel {
     private EstadoJogo estadoAtual;
     private final Timer timer;
     private int moedas;
+    private final java.util.List<Skin> skins = new java.util.ArrayList<>();
+    private int skinEquipada = -1;
 
     public JogoHaxHax() {
         setPreferredSize(new Dimension(LARGURA, ALTURA));
         setFocusable(true);
 
         this.moedas = 0;
+        skins.add(new Skin("Flamengo", 0,
+                RecursosVisuais.carregarImagem("/imagens/bola_flamengo.png")));
+        skins.add(new Skin("Palmeiras", 50,
+                RecursosVisuais.carregarImagem("/imagens/bola_palmeiras.png")));
         this.estadoAtual = new EstadoMenu(this);
 
         configurarControles();
@@ -88,5 +96,25 @@ public class JogoHaxHax extends JPanel {
         if (quantidade > 0) {
             this.moedas += quantidade;
         }
+    }
+
+    public java.util.List<Skin> getSkins() { return skins; }
+
+    public int getSkinEquipada() { return skinEquipada; }
+
+    public void equiparSkin(int i) {
+        if (skins.get(i).isComprada()) skinEquipada = i;
+    }
+
+    public void desequiparSkin() {
+        skinEquipada = -1;
+    }
+
+    public boolean comprarSkin(int i) {
+        Skin s = skins.get(i);
+        if (s.isComprada() || moedas < s.getPreco()) return false;
+        moedas -= s.getPreco();
+        s.marcarComoComprada();
+        return true;
     }
 }

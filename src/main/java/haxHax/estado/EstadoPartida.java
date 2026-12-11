@@ -28,6 +28,15 @@ public class EstadoPartida extends EstadoJogo {
         super(jogo);
         this.faseAtual = faseInicial;
         this.partida = new Partida(faseInicial);
+        aplicarSkin();
+    }
+
+    // Passa para a bola a imagem da skin equipada na loja, se houver
+    private void aplicarSkin() {
+        int equipada = jogo.getSkinEquipada();
+        if (equipada >= 0) {
+            partida.definirImagemJogador(jogo.getSkins().get(equipada).getImagem());
+        }
     }
 
     @Override
@@ -59,12 +68,14 @@ public class EstadoPartida extends EstadoJogo {
         if (codigoTecla == KeyEvent.VK_1) {
             faseAtual = new FaseSemifinal();
             partida = new Partida(faseAtual);
+            aplicarSkin();
             return;
         }
 
         if (codigoTecla == KeyEvent.VK_2) {
             faseAtual = new FaseFinal();
             partida = new Partida(faseAtual);
+            aplicarSkin();
             return;
         }
 

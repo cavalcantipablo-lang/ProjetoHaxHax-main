@@ -5,12 +5,14 @@ import haxHax.controle.ControleJogador;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 
 public class Jogador extends ObjetoFisico {
 
     private final ControleJogador controle;
 
     private Color cor;
+    private BufferedImage imagem;
 
     private double ultimaDirecaoX;
     private double ultimaDirecaoY;
@@ -27,6 +29,10 @@ public class Jogador extends ObjetoFisico {
 
         this.ultimaDirecaoX = 1;
         this.ultimaDirecaoY = 0;
+    }
+
+    public void setImagem(BufferedImage imagem) {
+        this.imagem = imagem;
     }
 
     @Override
@@ -85,6 +91,14 @@ public class Jogador extends ObjetoFisico {
     public void desenhar(Graphics2D g) {
 
         int diametro = (int) (getRaio() * 2);
+
+        if (imagem != null) {
+            g.drawImage(imagem,
+                    (int) (getX() - getRaio()),
+                    (int) (getY() - getRaio()),
+                    diametro, diametro, null);
+            return;
+        }
 
         g.setColor(cor);
 

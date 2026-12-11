@@ -120,6 +120,9 @@ public class Partida {
         controle.teclaSolta(codigoTecla);
     }
 
+    public void definirImagemJogador(java.awt.image.BufferedImage imagem) {
+        jogador.setImagem(imagem);
+    }
     public Jogador getJogador() {
         return jogador;
     }
