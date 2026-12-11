@@ -1,32 +1,35 @@
 package haxHax.jogador;
 
-import haxHax.entidade.ObjetoFisico;
 import haxHax.controle.ControleJogador;
+import haxHax.entidade.ObjetoFisico;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
 public class Jogador extends ObjetoFisico {
+    private static final double RAIO_PADRAO = 15.0;
+    private static final double MASSA_INVERSA = 0.5;
+    private static final double AMORTECIMENTO = 0.96;
+    private static final double ACELERACAO = 0.1;
+    private static final double VELOCIDADE_MAXIMA = 3.0;
 
     private final ControleJogador controle;
-
-    private Color cor;
+    private final Color cor;
     private BufferedImage imagem;
 
     private double ultimaDirecaoX;
     private double ultimaDirecaoY;
 
-    private static final double ACELERACAO = 0.1;
-    private static final double VELOCIDADE_MAXIMA = 3.0;
-
     public Jogador(double x, double y, ControleJogador controle) {
+        super(x, y, RAIO_PADRAO, MASSA_INVERSA, AMORTECIMENTO);
 
-        super(x, y, 15, 0.5, 0.96);
+        if (controle == null) {
+            throw new IllegalArgumentException("O controle do jogador não pode ser nulo.");
+        }
 
         this.controle = controle;
         this.cor = Color.BLUE;
-
         this.ultimaDirecaoX = 1;
         this.ultimaDirecaoY = 0;
     }
@@ -37,86 +40,42 @@ public class Jogador extends ObjetoFisico {
 
     @Override
     public void atualizar() {
-
         double direcaoX = controle.getMovimentoX();
         double direcaoY = controle.getMovimentoY();
 
-        double comprimento = Math.sqrt(
-                direcaoX * direcaoX + direcaoY * direcaoY
-        );
+        double comprimento = Math.sqrt(direcaoX * direcaoX + direcaoY * direcaoY);
 
         if (comprimento > 0) {
-
             direcaoX /= comprimento;
             direcaoY /= comprimento;
 
             ultimaDirecaoX = direcaoX;
             ultimaDirecaoY = direcaoY;
 
-            setVelocidadeX(
-                    getVelocidadeX() + direcaoX * ACELERACAO
-            );
-
-            setVelocidadeY(
-                    getVelocidadeY() + direcaoY * ACELERACAO
-            );
+            setVelocidadeX(getVelocidadeX() + direcaoX * ACELERACAO);
+            setVelocidadeY(getVelocidadeY() + direcaoY * ACELERACAO);
         }
 
-        double velocidade = Math.sqrt(
-                getVelocidadeX() * getVelocidadeX()
-                        + getVelocidadeY() * getVelocidadeY()
-        );
-
-        if (velocidade > VELOCIDADE_MAXIMA) {
-
-            double fator = VELOCIDADE_MAXIMA / velocidade;
-
-            setVelocidadeX(getVelocidadeX() * fator);
-            setVelocidadeY(getVelocidadeY() * fator);
-        }
-
-        setX(getX() + getVelocidadeX());
-        setY(getY() + getVelocidadeY());
-
-        setVelocidadeX(
-                getVelocidadeX() * getAmortecimento()
-        );
-
-        setVelocidadeY(
-                getVelocidadeY() * getAmortecimento()
-        );
+        limitarVelocidade(VELOCIDADE_MAXIMA);
+        integrarMovimento();
     }
 
     @Override
     public void desenhar(Graphics2D g) {
-
         int diametro = (int) (getRaio() * 2);
+        int desenhoX = (int) (getX() - getRaio());
+        int desenhoY = (int) (getY() - getRaio());
 
         if (imagem != null) {
-            g.drawImage(imagem,
-                    (int) (getX() - getRaio()),
-                    (int) (getY() - getRaio()),
-                    diametro, diametro, null);
+            g.drawImage(imagem, desenhoX, desenhoY, diametro, diametro, null);
             return;
         }
 
         g.setColor(cor);
-
-        g.fillOval(
-                (int) (getX() - getRaio()),
-                (int) (getY() - getRaio()),
-                diametro,
-                diametro
-        );
+        g.fillOval(desenhoX, desenhoY, diametro, diametro);
 
         g.setColor(Color.WHITE);
-
-        g.drawOval(
-                (int) (getX() - getRaio()),
-                (int) (getY() - getRaio()),
-                diametro,
-                diametro
-        );
+        g.drawOval(desenhoX, desenhoY, diametro, diametro);
     }
 
     public double getUltimaDirecaoX() {

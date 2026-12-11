@@ -7,9 +7,8 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
-import haxHax.fase.FaseFinal;
 
-// Tela de seleção entre modo campanha e loja
+// Tela de seleção: modo campanha e loja
 public class EstadoModos extends EstadoJogo {
     private static final String[] OPCOES_MODO = {"Jogar campanha", "Loja"};
     private static final int OPCAO_CAMPANHA = 0;
@@ -62,20 +61,8 @@ public class EstadoModos extends EstadoJogo {
     }
 
     private void executarOpcaoSelecionada() {
-
         if (indiceSelecionado == OPCAO_CAMPANHA) {
-
-            if (jogo.isFinalDesbloqueada()) {
-                jogo.trocarEstado(
-                        new EstadoPartida(jogo, new FaseFinal())
-                );
-
-            } else {
-                jogo.trocarEstado(
-                        new EstadoPartida(jogo, new FaseSemifinal())
-                );
-            }
-
+            jogo.trocarEstado(new EstadoPartida(jogo, new FaseSemifinal()));
         } else {
             jogo.trocarEstado(new EstadoLoja(jogo));
         }

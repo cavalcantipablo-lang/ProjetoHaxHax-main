@@ -5,17 +5,17 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 
-// É a classe 'utilitária' responsável por recursos gráficos
+// Para carregar recursos gráficos do classpath
 public final class RecursosVisuais {
     private RecursosVisuais() {
-        // Para impedir a instanciação de classe utilitária
+        // Para impedir que se instancie a classe utilitária
     }
 
-    // Carrega uma imagem a partir de resources
+    // Para carregar uma imagem a partir de resources
     public static BufferedImage carregarImagem(String caminho) {
         try (InputStream fluxo = RecursosVisuais.class.getResourceAsStream(caminho)) {
             if (fluxo == null) {
-                System.err.println("[Aviso] Recurso gráfico não encontrado em " + caminho);
+                System.err.println("Aviso: recurso não encontrado em " + caminho);
                 return null;
             }
             return ImageIO.read(fluxo);

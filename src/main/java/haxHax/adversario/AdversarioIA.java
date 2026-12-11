@@ -1,4 +1,3 @@
-
 package haxHax.adversario;
 
 import haxHax.bola.Bola;
@@ -6,22 +5,19 @@ import haxHax.fase.Fase;
 import haxHax.jogador.Adversario;
 
 public class AdversarioIA {
-
-    private static final double FORCA_CHUTE = 5.0;
     private static final double DISTANCIA_CHUTE = 34.0;
-    private static final double DISTANCIA_POSICIONAMENTO = 34.0;
     private static final double DISTANCIA_PARADA = 8.0;
-
-    private static final double ZONA_PERIGO = 170.0;
-    private static final double DISTANCIA_INTERCEPTACAO = 95.0;
+    private static final double DISTANCIA_POSICIONAMENTO = 34.0;
+    private static final double FORCA_CHUTE = 5.0;
     private static final double DISTANCIA_GUARDA = 65.0;
+    private static final double DISTANCIA_INTERCEPTACAO = 95.0;
+    private static final double ZONA_PERIGO = 170.0;
 
     private static final int INTERVALO_CHUTES = 55;
 
     private int tempoParaNovoChute;
 
     public void atualizar(Adversario adversario, Bola bola, Fase fase) {
-
         if (tempoParaNovoChute > 0) {
             tempoParaNovoChute--;
         }
@@ -38,7 +34,6 @@ public class AdversarioIA {
         double golDireitoX = fase.getCampoX()
                 + fase.getCampoLargura()
                 + fase.getProfundidadeGol();
-
         boolean bolaEmPerigo =
                 golDireitoX - bola.getX() < ZONA_PERIGO;
 
@@ -63,7 +58,6 @@ public class AdversarioIA {
 
         double alvoX = bola.getX()
                 + direcaoX / distancia * DISTANCIA_POSICIONAMENTO;
-
         double alvoY = bola.getY()
                 + direcaoY / distancia * DISTANCIA_POSICIONAMENTO;
 
@@ -71,19 +65,18 @@ public class AdversarioIA {
     }
 
     private void defender(Adversario adversario, Bola bola, double golX) {
-
         double distanciaBola = distancia(
                 bola.getX() - adversario.getX(),
                 bola.getY() - adversario.getY()
         );
 
-        // Tenta disputar a bola quando ela está próxima.
+        // Vai disputar a bola quando ela está próxima
         if (distanciaBola <= DISTANCIA_INTERCEPTACAO) {
             moverAte(adversario, bola.getX(), bola.getY());
             return;
         }
 
-        // Protege a região do gol acompanhando a altura da bola.
+        // Protege a região do gol acompanhando a altura da bola
         double alvoX = golX - DISTANCIA_GUARDA;
         double alvoY = bola.getY();
 
@@ -117,7 +110,6 @@ public class AdversarioIA {
     }
 
     private void chutar(Bola bola, double golX, double golY) {
-
         double direcaoX = golX - bola.getX();
         double direcaoY = golY - bola.getY();
         double distancia = distancia(direcaoX, direcaoY);
@@ -133,7 +125,6 @@ public class AdversarioIA {
     }
 
     private void moverAte(Adversario adversario, double alvoX, double alvoY) {
-
         double movimentoX = alvoX - adversario.getX();
         double movimentoY = alvoY - adversario.getY();
 

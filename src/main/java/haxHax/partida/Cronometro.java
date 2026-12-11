@@ -1,7 +1,6 @@
 package haxHax.partida;
 
 public class Cronometro {
-
     private static final int DURACAO_PADRAO = 120;
 
     private long tempoRestante;
@@ -14,7 +13,6 @@ public class Cronometro {
     }
 
     public Cronometro(int duracaoSegundos) {
-
         if (duracaoSegundos <= 0) {
             throw new IllegalArgumentException(
                     "A duração deve ser maior que zero."
@@ -27,7 +25,6 @@ public class Cronometro {
     }
 
     public void iniciar() {
-
         if (!ativo && !isFinalizado()) {
             ultimoInstante = System.nanoTime();
             ativo = true;
@@ -35,7 +32,6 @@ public class Cronometro {
     }
 
     public void atualizar() {
-
         if (!ativo) {
             return;
         }

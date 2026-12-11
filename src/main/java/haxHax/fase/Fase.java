@@ -5,7 +5,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Stroke;
 
-// Representa a estrutura base e o espaço do campo
+// Representa a estrutura base e as regras espaciais de uma partida
 public abstract class Fase {
     protected static final int RAIO_CIRCULO_CENTRAL = 70;
     protected static final int RAIO_PONTO_CENTRAL = 4;
@@ -37,15 +37,15 @@ public abstract class Fase {
         configurarCenario();
     }
 
-    // Inicializa posições; obstáculos; dificuldade de IA
+    // Inicializa os elementos específicos de cada fase
     protected abstract void configurarCenario();
 
-    // Atualiza (o que tem indicado acima) a cada frame
+    // Atualiza a lógica das entidades e colisões da fase a cada frame
     public void atualizar() {
-        // Espaço para atualizações de jogador, bola, inimigo, itens e colisões
+        // Espaço reservado para atualização de jogador, bola, inimigo, itens e colisões
     }
 
-    // Renderiza os elementos em campo
+    // Renderiza o gramado, as marcações, os gols e os elementos em campo
     public void desenhar(Graphics2D g) {
         Stroke tracoOriginal = g.getStroke();
 

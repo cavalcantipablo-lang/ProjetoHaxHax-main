@@ -1,4 +1,3 @@
-
 package haxHax.jogador;
 
 import haxHax.entidade.ObjetoFisico;
@@ -7,31 +6,25 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 
 public class Adversario extends ObjetoFisico {
+    private static final double RAIO_PADRAO = 14.0;
+    private static final double MASSA_INVERSA = 0.5;
+    private static final double AMORTECIMENTO = 0.96;
+    private static final double FATOR_FRENAGEM = 0.85;
 
     private final double aceleracao;
     private final double velocidadeMaxima;
-
     private final Color cor;
 
-    public Adversario(
-            double x,
-            double y,
-            double aceleracao,
-            double velocidadeMaxima) {
-
-        super(x, y, 14, 0.5, 0.96);
+    public Adversario(double x, double y, double aceleracao, double velocidadeMaxima) {
+        super(x, y, RAIO_PADRAO, MASSA_INVERSA, AMORTECIMENTO);
 
         this.aceleracao = aceleracao;
         this.velocidadeMaxima = velocidadeMaxima;
         this.cor = Color.RED;
     }
 
-    // Recebe a direção de movimento que será utilizada pela IA.
     public void mover(double direcaoX, double direcaoY) {
-
-        double comprimento = Math.sqrt(
-                direcaoX * direcaoX + direcaoY * direcaoY
-        );
+        double comprimento = Math.sqrt(direcaoX * direcaoX + direcaoY * direcaoY);
 
         if (comprimento == 0) {
             return;
@@ -40,74 +33,32 @@ public class Adversario extends ObjetoFisico {
         direcaoX /= comprimento;
         direcaoY /= comprimento;
 
-        setVelocidadeX(
-                getVelocidadeX() + direcaoX * aceleracao
-        );
+        setVelocidadeX(getVelocidadeX() + direcaoX * aceleracao);
+        setVelocidadeY(getVelocidadeY() + direcaoY * aceleracao);
 
-        setVelocidadeY(
-                getVelocidadeY() + direcaoY * aceleracao
-        );
-
-        limitarVelocidade();
-    }
-
-    private void limitarVelocidade() {
-
-        double velocidade = Math.sqrt(
-                getVelocidadeX() * getVelocidadeX()
-                        + getVelocidadeY() * getVelocidadeY()
-        );
-
-        if (velocidade > velocidadeMaxima) {
-
-            double fator = velocidadeMaxima / velocidade;
-
-            setVelocidadeX(getVelocidadeX() * fator);
-            setVelocidadeY(getVelocidadeY() * fator);
-        }
+        limitarVelocidade(velocidadeMaxima);
     }
 
     public void frear() {
-        setVelocidadeX(getVelocidadeX() * 0.85);
-        setVelocidadeY(getVelocidadeY() * 0.85);
+        setVelocidadeX(getVelocidadeX() * FATOR_FRENAGEM);
+        setVelocidadeY(getVelocidadeY() * FATOR_FRENAGEM);
     }
 
     @Override
     public void atualizar() {
-
-        setX(getX() + getVelocidadeX());
-        setY(getY() + getVelocidadeY());
-
-        setVelocidadeX(
-                getVelocidadeX() * getAmortecimento()
-        );
-
-        setVelocidadeY(
-                getVelocidadeY() * getAmortecimento()
-        );
+        integrarMovimento();
     }
 
     @Override
     public void desenhar(Graphics2D g) {
-
         int diametro = (int) (getRaio() * 2);
+        int desenhoX = (int) (getX() - getRaio());
+        int desenhoY = (int) (getY() - getRaio());
 
         g.setColor(cor);
-
-        g.fillOval(
-                (int) (getX() - getRaio()),
-                (int) (getY() - getRaio()),
-                diametro,
-                diametro
-        );
+        g.fillOval(desenhoX, desenhoY, diametro, diametro);
 
         g.setColor(Color.WHITE);
-
-        g.drawOval(
-                (int) (getX() - getRaio()),
-                (int) (getY() - getRaio()),
-                diametro,
-                diametro
-        );
+        g.drawOval(desenhoX, desenhoY, diametro, diametro);
     }
 }

@@ -7,7 +7,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
-// Tela inicial do jogo
+// Tela inicial
 public class EstadoMenu extends EstadoJogo {
     private static final String[] OPCOES = {"Jogar", "Sair"};
     private static final int OPCAO_JOGAR = 0;
@@ -26,7 +26,7 @@ public class EstadoMenu extends EstadoJogo {
 
     @Override
     public void atualizar() {
-        // Menu estático não possui 'atualização contínua'
+        // Menu estático não possui atualização contínua
     }
 
     @Override

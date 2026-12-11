@@ -7,7 +7,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
-// Pausar preservando seu progresso
+// Estado de pausa sobreposto à partida atual, preservando seu progresso
 public class EstadoPausado extends EstadoJogo {
     private static final Color COR_SOBREPOSICAO = new Color(0, 0, 0, 150);
     private static final int POSICAO_Y_INSTRUCAO = 50;
@@ -24,7 +24,7 @@ public class EstadoPausado extends EstadoJogo {
 
     @Override
     public void atualizar() {
-        // Jogo congelado enquanto pausado
+        // O jogo permanece congelado se pausado
     }
 
     @Override
@@ -42,7 +42,6 @@ public class EstadoPausado extends EstadoJogo {
     @Override
     public void teclaPressionada(int codigoTecla) {
         if (codigoTecla == KeyEvent.VK_ESCAPE) {
-            partidaEmAndamento.retomarCronometro();
             jogo.trocarEstado(partidaEmAndamento);
         } else if (codigoTecla == KeyEvent.VK_M) {
             jogo.trocarEstado(new EstadoMenu(jogo));

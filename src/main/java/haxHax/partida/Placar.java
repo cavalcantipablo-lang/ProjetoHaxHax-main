@@ -1,10 +1,8 @@
-
 package haxHax.partida;
 
 import haxHax.fisica.LadoGol;
 
 public class Placar {
-
     private int golsJogador;
     private int golsAdversario;
 
@@ -14,7 +12,6 @@ public class Placar {
     }
 
     public void registrarGol(LadoGol ladoGol) {
-
         if (ladoGol == null) {
             throw new IllegalArgumentException(
                     "O lado do gol não pode ser nulo."
@@ -22,7 +19,6 @@ public class Placar {
         }
 
         switch (ladoGol) {
-
             case ESQUERDO:
                 golsAdversario++;
                 break;
@@ -42,7 +38,6 @@ public class Placar {
     }
 
     public ResultadoPartida obterResultado() {
-
         if (golsJogador > golsAdversario) {
             return ResultadoPartida.VITORIA;
         }

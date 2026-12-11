@@ -2,6 +2,7 @@ package haxHax.estado;
 
 import haxHax.JogoHaxHax;
 import haxHax.loja.Skin;
+import haxHax.modelo.PerfilJogador;
 import haxHax.util.RecursosVisuais;
 
 import java.awt.BasicStroke;
@@ -9,10 +10,10 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Stroke;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 
-// Tela da loja (Poderes e Skins)
 public class EstadoLoja extends EstadoJogo {
     private static final String[] ABAS = {"PODERES", "SKINS"};
     private static final int ABA_PODERES = 0;
@@ -26,7 +27,6 @@ public class EstadoLoja extends EstadoJogo {
     private static final int TAMANHO_ICONE_MOEDA = 40;
     private static final int POSICAO_Y_RODAPE = 230;
 
-    // Painel das skins: começa alinhado com a palavra PODERES e vai até a margem direita
     private static final int SKINS_VISIVEIS = 7;
     private static final int TAMANHO_SKIN = 64;
     private static final int LARGURA_CARTAO = 118;
@@ -34,6 +34,9 @@ public class EstadoLoja extends EstadoJogo {
     private static final int PAINEL_Y = 145;
     private static final int PAINEL_LARGURA = JogoHaxHax.LARGURA - 2 * MARGEM_ESQUERDA;
     private static final int PAINEL_ALTURA = 200;
+    private static final int RAIO_BORDA_PAINEL = 20;
+    private static final int MARGEM_SUPERIOR_SKIN = 35;
+    private static final int PADDING_BORDA_SELECAO = 8;
     private static final int TAMANHO_ICONE_PRECO = 20;
     private static final Color COR_PAINEL = new Color(0, 70, 25, 200);
 
@@ -72,7 +75,12 @@ public class EstadoLoja extends EstadoJogo {
         desenharConteudoAba(g);
 
         g.setColor(Color.WHITE);
-        desenharTextoCentralizado(g, "Setas ↑ ↓ trocam de aba | ← → trocam de skin | ESC -> Voltar", FONTE_RODAPE, POSICAO_Y_RODAPE);
+        desenharTextoCentralizado(
+                g,
+                "Setas ↑ ↓ trocam de abas | Setas ← → trocam de opções | ESC -> Voltar",
+                FONTE_RODAPE,
+                POSICAO_Y_RODAPE
+        );
     }
 
     private void desenharCabecalho(Graphics2D g) {
@@ -86,7 +94,7 @@ public class EstadoLoja extends EstadoJogo {
 
         g.setFont(FONTE_MOEDAS);
         g.setColor(Color.YELLOW);
-        g.drawString("x " + jogo.getMoedas(), JogoHaxHax.LARGURA - 100, 45);
+        g.drawString("x " + jogo.getPerfilJogador().getMoedas(), JogoHaxHax.LARGURA - 100, 45);
     }
 
     private void desenharAbas(Graphics2D g) {
@@ -116,17 +124,18 @@ public class EstadoLoja extends EstadoJogo {
         desenharMensagemAcao(g);
     }
 
-    // Painel com borda branca e as skins visíveis lado a lado, começando na esquerda
     private void desenharPainelSkins(Graphics2D g) {
+        Stroke tracoOriginal = g.getStroke();
+
         g.setColor(COR_PAINEL);
-        g.fillRoundRect(PAINEL_X, PAINEL_Y, PAINEL_LARGURA, PAINEL_ALTURA, 20, 20);
+        g.fillRoundRect(PAINEL_X, PAINEL_Y, PAINEL_LARGURA, PAINEL_ALTURA, RAIO_BORDA_PAINEL, RAIO_BORDA_PAINEL);
 
         g.setColor(Color.WHITE);
         g.setStroke(new BasicStroke(2));
-        g.drawRoundRect(PAINEL_X, PAINEL_Y, PAINEL_LARGURA, PAINEL_ALTURA, 20, 20);
-        g.setStroke(new BasicStroke(1));
+        g.drawRoundRect(PAINEL_X, PAINEL_Y, PAINEL_LARGURA, PAINEL_ALTURA, RAIO_BORDA_PAINEL, RAIO_BORDA_PAINEL);
+        g.setStroke(tracoOriginal);
 
-        int total = jogo.getSkins().size();
+        int total = jogo.getPerfilJogador().getSkins().size();
         int quantidade = Math.min(SKINS_VISIVEIS, total);
         int inicioX = PAINEL_X + (PAINEL_LARGURA - SKINS_VISIVEIS * LARGURA_CARTAO) / 2;
 
@@ -136,34 +145,38 @@ public class EstadoLoja extends EstadoJogo {
         }
     }
 
-    // Um cartão: imagem, nome e valor (com ícone de moeda), tudo junto na mesma coluna
     private void desenharCartaoSkin(Graphics2D g, int indice, int cartaoX) {
-        Skin skin = jogo.getSkins().get(indice);
+        PerfilJogador perfil = jogo.getPerfilJogador();
+        Skin skin = perfil.getSkins().get(indice);
+
         int centroX = cartaoX + LARGURA_CARTAO / 2;
         int imagemX = centroX - TAMANHO_SKIN / 2;
-        int imagemY = PAINEL_Y + 35;
+        int imagemY = PAINEL_Y + MARGEM_SUPERIOR_SKIN;
 
-        // Contorno só na skin selecionada: amarelo se equipada, branco se não
         if (indice == skinSelecionada) {
-            boolean equipada = jogo.getSkinEquipada() == indice;
+            Stroke tracoOriginal = g.getStroke();
+            boolean equipada = perfil.getSkinEquipada() == indice;
             g.setColor(equipada ? Color.YELLOW : Color.WHITE);
             g.setStroke(new BasicStroke(4));
-            g.drawRect(imagemX - 8, imagemY - 8, TAMANHO_SKIN + 16, TAMANHO_SKIN + 16);
-            g.setStroke(new BasicStroke(1));
+            g.drawRect(
+                    imagemX - PADDING_BORDA_SELECAO,
+                    imagemY - PADDING_BORDA_SELECAO,
+                    TAMANHO_SKIN + PADDING_BORDA_SELECAO * 2,
+                    TAMANHO_SKIN + PADDING_BORDA_SELECAO * 2
+            );
+            g.setStroke(tracoOriginal);
         }
 
         if (skin.getImagem() != null) {
             g.drawImage(skin.getImagem(), imagemX, imagemY, TAMANHO_SKIN, TAMANHO_SKIN, null);
         }
 
-        // Nome embaixo da skin
         g.setFont(FONTE_NOME_SKIN);
         g.setColor(Color.WHITE);
         FontMetrics metricas = g.getFontMetrics();
         int nomeY = imagemY + TAMANHO_SKIN + 30;
         g.drawString(skin.getNome(), centroX - metricas.stringWidth(skin.getNome()) / 2, nomeY);
 
-        // Valor embaixo do nome, com ícone de moeda
         String valor = String.valueOf(skin.getPreco());
         int larguraValor = metricas.stringWidth(valor);
         int larguraIcone = (imagemMoeda != null) ? TAMANHO_ICONE_PRECO + 6 : 0;
@@ -178,10 +191,10 @@ public class EstadoLoja extends EstadoJogo {
         g.drawString(valor, valorX + larguraIcone, valorY);
     }
 
-    // Texto da ação e mensagem de erro, logo abaixo do painel
     private void desenharMensagemAcao(Graphics2D g) {
-        Skin skin = jogo.getSkins().get(skinSelecionada);
-        boolean equipada = jogo.getSkinEquipada() == skinSelecionada;
+        PerfilJogador perfil = jogo.getPerfilJogador();
+        Skin skin = perfil.getSkins().get(skinSelecionada);
+        boolean equipada = perfil.getSkinEquipada() == skinSelecionada;
 
         String acao;
         if (equipada) {
@@ -200,14 +213,12 @@ public class EstadoLoja extends EstadoJogo {
         desenharTextoEmY(g, mensagem, FONTE_RODAPE, textoY + 26);
     }
 
-    // Desenha texto centralizado na tela, numa altura absoluta (y em pixels)
     private void desenharTextoEmY(Graphics2D g, String texto, Font fonte, int y) {
         g.setFont(fonte);
         FontMetrics metricas = g.getFontMetrics();
         g.drawString(texto, (JogoHaxHax.LARGURA - metricas.stringWidth(texto)) / 2, y);
     }
 
-    // Trata as teclas da loja: abas, skins, ENTER e ESC
     @Override
     public void teclaPressionada(int codigoTecla) {
         if (codigoTecla == KeyEvent.VK_UP || codigoTecla == KeyEvent.VK_DOWN) {
@@ -223,27 +234,23 @@ public class EstadoLoja extends EstadoJogo {
         }
     }
 
-    // Alterna entre as abas PODERES e SKINS
     private void trocarAba() {
         abaSelecionada = (abaSelecionada + 1) % ABAS.length;
         mensagem = "";
     }
 
-    // Move a seleção para esquerda (-1) ou direita (+1), só na aba SKINS,
-    // e desliza a janela de skins visíveis quando a seleção sai dela
     private void trocarSkin(int direcao) {
         if (abaSelecionada == ABA_PODERES) {
             return;
         }
-        int total = jogo.getSkins().size();
+        int total = jogo.getPerfilJogador().getSkins().size();
         skinSelecionada = (skinSelecionada + direcao + total) % total;
         ajustarJanelaVisivel();
         mensagem = "";
     }
 
-    // Garante que a skin selecionada esteja entre as visíveis
     private void ajustarJanelaVisivel() {
-        int total = jogo.getSkins().size();
+        int total = jogo.getPerfilJogador().getSkins().size();
         if (skinSelecionada < primeiraVisivel) {
             primeiraVisivel = skinSelecionada;
         } else if (skinSelecionada >= primeiraVisivel + SKINS_VISIVEIS) {
@@ -252,21 +259,21 @@ public class EstadoLoja extends EstadoJogo {
         primeiraVisivel = Math.max(0, Math.min(primeiraVisivel, Math.max(0, total - SKINS_VISIVEIS)));
     }
 
-    // ENTER: compra se não comprou, equipa se comprou, desequipa se já é a equipada
     private void acaoEnter() {
         if (abaSelecionada == ABA_PODERES) {
             return;
         }
 
-        Skin skin = jogo.getSkins().get(skinSelecionada);
+        PerfilJogador perfil = jogo.getPerfilJogador();
+        Skin skin = perfil.getSkins().get(skinSelecionada);
         mensagem = "";
 
-        if (jogo.getSkinEquipada() == skinSelecionada) {
-            jogo.desequiparSkin();
+        if (perfil.getSkinEquipada() == skinSelecionada) {
+            perfil.desequiparSkin();
         } else if (skin.isComprada()) {
-            jogo.equiparSkin(skinSelecionada);
-        } else if (!jogo.comprarSkin(skinSelecionada)) {
-            mensagem = "Moedas insuficientes!";
+            perfil.equiparSkin(skinSelecionada);
+        } else if (!perfil.comprarSkin(skinSelecionada)) {
+            mensagem = "Moedas insuficientes.";
         }
     }
 }

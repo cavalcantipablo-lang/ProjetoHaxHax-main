@@ -2,7 +2,7 @@ package haxHax.loja;
 
 import java.awt.image.BufferedImage;
 
-// Representa uma skin de bola que pode ser comprada e equipada na loja
+// Representa uma skin disponível
 public class Skin {
     private final String nome;
     private final int preco;
@@ -16,9 +16,23 @@ public class Skin {
         this.comprada = false;
     }
 
-    public String getNome() { return nome; }
-    public int getPreco() { return preco; }
-    public BufferedImage getImagem() { return imagem; }
-    public boolean isComprada() { return comprada; }
-    public void marcarComoComprada() { this.comprada = true; }
+    public String getNome() {
+        return nome;
+    }
+
+    public int getPreco() {
+        return preco;
+    }
+
+    public BufferedImage getImagem() {
+        return imagem;
+    }
+
+    public boolean isComprada() {
+        return comprada;
+    }
+
+    public void marcarComoComprada() {
+        this.comprada = true;
+    }
 }

@@ -4,7 +4,6 @@ import haxHax.bola.Bola;
 import haxHax.fase.Fase;
 
 public class DetectorGol {
-
     public LadoGol verificarGol(Bola bola, Fase fase) {
 
         if (bola == null || fase == null) {
@@ -20,7 +19,7 @@ public class DetectorGol {
         double golSuperior = fase.getGolY();
         double golInferior = golSuperior + fase.getGolAltura();
 
-        // Considera o raio da bola e o tamanho das traves.
+        // Considera o raio da bola e o tamanho das traves
         double margemVertical = raioBola + fase.getRaioTrave();
 
         boolean dentroDaAbertura =
@@ -31,12 +30,12 @@ public class DetectorGol {
             return null;
         }
 
-        // Verifica se a bola atravessou completamente a linha esquerda.
+        // Verifica se a bola atravessou completamente a linha esquerda
         if (bola.getX() + raioBola <= limiteEsquerdo) {
             return LadoGol.ESQUERDO;
         }
 
-        // Verifica se a bola atravessou completamente a linha direita.
+        // Verifica se a bola atravessou completamente a linha direita
         if (bola.getX() - raioBola >= limiteDireito) {
             return LadoGol.DIREITO;
         }

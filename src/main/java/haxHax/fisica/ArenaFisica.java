@@ -1,16 +1,11 @@
 package haxHax.fisica;
 
-import haxHax.jogador.Jogador;
 import haxHax.bola.Bola;
 import haxHax.entidade.ObjetoFisico;
-import haxHax.jogador.Adversario;
 
+// Define os limites invisíveis para as entidades
 public class ArenaFisica {
-
-    // Distância entre a linha do campo
     private static final double MARGEM_PAREDE_INVISIVEL = 30.0;
-
-    // Distância entre o fundo da rede e o limite lateral do mapa.
     private static final double MARGEM_ATRAS_DO_GOL = 35.0;
 
     private final double esquerda;
@@ -18,21 +13,19 @@ public class ArenaFisica {
     private final double largura;
     private final double altura;
 
-    private final double profundidadeGolJogador;
-    private final double profundidadeGolBola;
+    private final double profundidadeGolEntidades;
     private final double aberturaGol;
 
     public ArenaFisica(double esquerda, double topo,
                        double largura, double altura,
-                       double profundidadeGolJogador,
-                       double profundidadeGolBola,
+                       double profundidadeGolEntidades,
                        double aberturaGol) {
 
         if (largura <= 0 || altura <= 0) {
-            throw new IllegalArgumentException("Dimensões inválidas da arena.");
+            throw new IllegalArgumentException("Dimensões inválidas.");
         }
 
-        if (profundidadeGolJogador < 0 || profundidadeGolBola < 0) {
+        if (profundidadeGolEntidades < 0) {
             throw new IllegalArgumentException("Profundidade do gol inválida.");
         }
 
@@ -44,60 +37,35 @@ public class ArenaFisica {
         this.topo = topo;
         this.largura = largura;
         this.altura = altura;
-
-        this.profundidadeGolJogador = profundidadeGolJogador;
-        this.profundidadeGolBola = profundidadeGolBola;
+        this.profundidadeGolEntidades = profundidadeGolEntidades;
         this.aberturaGol = aberturaGol;
     }
 
-    // Parede invisível do jogador
-    public void limitarJogador(Jogador jogador) {
+    // Para manter os jogadores dentro da área externa visível do campo
+    public void limitarEntidade(ObjetoFisico entidade) {
+        if (entidade == null) {
+            return;
+        }
 
-        double raio = jogador.getRaio();
-
+        double raio = entidade.getRaio();
         double direita = esquerda + largura;
         double base = topo + altura;
 
-        double minimoX = esquerda - profundidadeGolJogador - MARGEM_ATRAS_DO_GOL + raio;
-        double maximoX = direita + profundidadeGolJogador + MARGEM_ATRAS_DO_GOL - raio;
-
+        double minimoX = esquerda - profundidadeGolEntidades - MARGEM_ATRAS_DO_GOL + raio;
+        double maximoX = direita + profundidadeGolEntidades + MARGEM_ATRAS_DO_GOL - raio;
         double minimoY = topo - MARGEM_PAREDE_INVISIVEL + raio;
         double maximoY = base + MARGEM_PAREDE_INVISIVEL - raio;
 
-        limitarAoRetangulo(jogador, minimoX, maximoX, minimoY, maximoY);
+        limitarAoRetangulo(entidade, minimoX, maximoX, minimoY, maximoY);
     }
 
-    // Parede invisível do adversário.
-    public void limitarAdversario(Adversario adversario) {
-
-        double raio = adversario.getRaio();
-
-        double direita = esquerda + largura;
-        double base = topo + altura;
-
-        double minimoX = esquerda - profundidadeGolJogador
-                - MARGEM_ATRAS_DO_GOL + raio;
-
-        double maximoX = direita + profundidadeGolJogador
-                + MARGEM_ATRAS_DO_GOL - raio;
-
-        double minimoY = topo - MARGEM_PAREDE_INVISIVEL + raio;
-        double maximoY = base + MARGEM_PAREDE_INVISIVEL - raio;
-
-        limitarAoRetangulo(
-                adversario,
-                minimoX,
-                maximoX,
-                minimoY,
-                maximoY
-        );
-    }
-
-    // Limites da bola, ela fica dentro do campo e só passa pela abertura do gol.
+    // Para manter a bola dentro dos limites laterais e de fundo de campo, permitindo passagem só pelo gol
     public void limitarBola(Bola bola) {
+        if (bola == null) {
+            return;
+        }
 
         double raio = bola.getRaio();
-
         double direita = esquerda + largura;
         double base = topo + altura;
         double centroGol = topo + altura / 2.0;
@@ -108,7 +76,6 @@ public class ArenaFisica {
         double x = bola.getX();
         double y = bola.getY();
 
-        // Limites superior e inferior.
         double limiteSuperior = topo + raio;
         double limiteInferior = base - raio;
 
@@ -126,39 +93,24 @@ public class ArenaFisica {
             }
         }
 
-        // Verifica se a bola consegue passar entre as traves.
-        // A colisão com as próprias traves continua sendo tratada
-        // pelo SistemaColisoes.
-        boolean dentroDaAbertura =
-                y >= golSuperior + raio
-                        && y <= golInferior - raio;
+        boolean dentroDaAbertura = y >= golSuperior + raio && y <= golInferior - raio;
 
-        double limiteEsquerdo;
-        double limiteDireito;
+        if (!dentroDaAbertura) {
+            double limiteEsquerdo = esquerda + raio;
+            double limiteDireito = direita - raio;
 
-        if (dentroDaAbertura) {
-            // Permite entrar na área dos gols.
-            limiteEsquerdo = esquerda - profundidadeGolBola + raio;
-            limiteDireito = direita + profundidadeGolBola - raio;
-        } else {
-            // Fora da abertura, a linha do gol continua sendo uma barreira.
-            limiteEsquerdo = esquerda + raio;
-            limiteDireito = direita - raio;
-        }
-
-        if (x < limiteEsquerdo) {
-            x = limiteEsquerdo;
-
-            if (bola.getVelocidadeX() < 0) {
-                bola.setVelocidadeX(0);
+            if (x < limiteEsquerdo) {
+                x = limiteEsquerdo;
+                if (bola.getVelocidadeX() < 0) {
+                    bola.setVelocidadeX(0);
+                }
             }
-        }
 
-        if (x > limiteDireito) {
-            x = limiteDireito;
-
-            if (bola.getVelocidadeX() > 0) {
-                bola.setVelocidadeX(0);
+            if (x > limiteDireito) {
+                x = limiteDireito;
+                if (bola.getVelocidadeX() > 0) {
+                    bola.setVelocidadeX(0);
+                }
             }
         }
 
@@ -166,8 +118,6 @@ public class ArenaFisica {
         bola.setY(y);
     }
 
-    // Mantém o centro do objeto dentro do retângulo, zerando a velocidade
-    // que empurraria o objeto contra a parede.
     private void limitarAoRetangulo(ObjetoFisico objeto,
                                     double minimoX, double maximoX,
                                     double minimoY, double maximoY) {
