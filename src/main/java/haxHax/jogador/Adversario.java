@@ -19,7 +19,7 @@ public class Adversario extends ObjetoFisico {
             double aceleracao,
             double velocidadeMaxima) {
 
-        super(x, y, 15, 0.5, 0.96);
+        super(x, y, 14, 0.5, 0.96);
 
         this.aceleracao = aceleracao;
         this.velocidadeMaxima = velocidadeMaxima;

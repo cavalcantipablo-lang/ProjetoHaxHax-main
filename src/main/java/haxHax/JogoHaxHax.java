@@ -37,8 +37,14 @@ public class JogoHaxHax extends JPanel {
         this.finalDesbloqueada = false;
         skins.add(new Skin("Flamengo", 0,
                 RecursosVisuais.carregarImagem("/imagens/bola_flamengo.png")));
-        skins.add(new Skin("Palmeiras", 50,
+        skins.add(new Skin("Palmeiras", 0,
                 RecursosVisuais.carregarImagem("/imagens/bola_palmeiras.png")));
+        skins.add(new Skin("Fluminense", 0,
+                RecursosVisuais.carregarImagem("/imagens/bola_fluminense.png")));
+        skins.add(new Skin("Santos", 0,
+                RecursosVisuais.carregarImagem("/imagens/bola_santos.png")));
+        skins.add(new Skin("Corinthians", 0,
+                RecursosVisuais.carregarImagem("/imagens/bola_corinthians.png")));
         this.estadoAtual = new EstadoMenu(this);
 
         configurarControles();
