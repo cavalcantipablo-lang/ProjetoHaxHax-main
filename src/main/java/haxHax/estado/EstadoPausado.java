@@ -42,6 +42,7 @@ public class EstadoPausado extends EstadoJogo {
     @Override
     public void teclaPressionada(int codigoTecla) {
         if (codigoTecla == KeyEvent.VK_ESCAPE) {
+            partidaEmAndamento.retomarCronometro();
             jogo.trocarEstado(partidaEmAndamento);
         } else if (codigoTecla == KeyEvent.VK_M) {
             jogo.trocarEstado(new EstadoMenu(jogo));

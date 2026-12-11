@@ -27,12 +27,14 @@ public class JogoHaxHax extends JPanel {
     private int moedas;
     private final java.util.List<Skin> skins = new java.util.ArrayList<>();
     private int skinEquipada = -1;
+    private boolean finalDesbloqueada;
 
     public JogoHaxHax() {
         setPreferredSize(new Dimension(LARGURA, ALTURA));
         setFocusable(true);
 
         this.moedas = 0;
+        this.finalDesbloqueada = false;
         skins.add(new Skin("Flamengo", 0,
                 RecursosVisuais.carregarImagem("/imagens/bola_flamengo.png")));
         skins.add(new Skin("Palmeiras", 50,
@@ -116,5 +118,13 @@ public class JogoHaxHax extends JPanel {
         moedas -= s.getPreco();
         s.marcarComoComprada();
         return true;
+    }
+
+    public boolean isFinalDesbloqueada() {
+        return finalDesbloqueada;
+    }
+
+    public void desbloquearFinal() {
+        finalDesbloqueada = true;
     }
 }

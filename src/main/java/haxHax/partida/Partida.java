@@ -6,6 +6,10 @@ import haxHax.fase.Fase;
 import haxHax.fisica.ArenaFisica;
 import haxHax.fisica.SistemaColisoes;
 import haxHax.jogador.Jogador;
+import haxHax.jogador.Adversario;
+import haxHax.adversario.AdversarioIA;
+import haxHax.fisica.DetectorGol;
+import haxHax.fisica.LadoGol;
 
 import java.awt.Graphics2D;
 
@@ -20,6 +24,10 @@ public class Partida {
     private final ControleJogador controle;
     private final ArenaFisica arena;
     private final SistemaColisoes colisoes;
+    private final Adversario adversario;
+    private final AdversarioIA inteligenciaArtificial;
+    private final DetectorGol detectorGol;
+    private LadoGol golPendente;
 
     public Partida(Fase fase) {
 
@@ -40,6 +48,14 @@ public class Partida {
                 controle
         );
 
+        // Cria o adversário no lado direito do campo.
+        this.adversario = new Adversario(
+                fase.getCampoX() + fase.getCampoLargura() * 0.75,
+                centroY,
+                fase.getAceleracaoAdversario(),
+                fase.getVelocidadeMaximaAdversario()
+        );
+
         this.bola = new Bola(centroX, centroY);
 
         this.arena = new ArenaFisica(
@@ -53,18 +69,48 @@ public class Partida {
         );
 
         this.colisoes = new SistemaColisoes();
+
+        this.detectorGol = new DetectorGol();
+        this.golPendente = null;
+
+        this.inteligenciaArtificial = new AdversarioIA();
     }
 
     public void atualizar() {
 
         fase.atualizar();
 
-        // Atualiza o movimento dos objetos.
+        // Atualiza o movimento do jogador e da bola.
         jogador.atualizar();
         bola.atualizar();
 
+        LadoGol gol = detectorGol.verificarGol(bola, fase);
+
+        if (gol != null) {
+            golPendente = gol;
+            reiniciarPosicoes();
+            return;
+        }
+
+        // Atualiza as decisões da inteligência artificial.
+        inteligenciaArtificial.atualizar(
+                adversario,
+                bola,
+                fase
+        );
+
+        // Executa o movimento físico do adversário.
+        adversario.atualizar();
+
         // Resolve o contato entre jogador e bola.
         colisoes.resolverColisao(jogador, bola);
+
+        // Resolve os contatos do adversário.
+        colisoes.resolverColisao(adversario, bola);
+        colisoes.resolverColisao(jogador, adversario);
+
+        colisoes.resolverColisoesComTraves(adversario, fase);
+        colisoes.resolverColisoesComRedes(adversario, fase);
 
         // O jogador bate nas traves e nas paredes da rede
         colisoes.resolverColisoesComTraves(jogador, fase);
@@ -76,6 +122,7 @@ public class Partida {
         // Aplica os limites físicos independentes.
         arena.limitarJogador(jogador);
         arena.limitarBola(bola);
+        arena.limitarAdversario(adversario);
 
         // Verifica se o jogador solicitou um chute.
         if (jogador.consumirChute()) {
@@ -105,10 +152,51 @@ public class Partida {
         );
     }
 
+    public LadoGol consumirGol() {
+
+        LadoGol gol = golPendente;
+        golPendente = null;
+
+        return gol;
+    }
+
+    private void reiniciarPosicoes() {
+
+        double centroX = fase.getCampoX()
+                + fase.getCampoLargura() / 2.0;
+
+        double centroY = fase.getCampoY()
+                + fase.getCampoAltura() / 2.0;
+
+        jogador.setX(
+                fase.getCampoX() + fase.getCampoLargura() * 0.25
+        );
+
+        jogador.setY(centroY);
+
+        adversario.setX(
+                fase.getCampoX() + fase.getCampoLargura() * 0.75
+        );
+
+        adversario.setY(centroY);
+
+        bola.setX(centroX);
+        bola.setY(centroY);
+
+        jogador.setVelocidadeX(0);
+        jogador.setVelocidadeY(0);
+
+        adversario.setVelocidadeX(0);
+        adversario.setVelocidadeY(0);
+
+        bola.parar();
+    }
+
     public void desenhar(Graphics2D g) {
 
         fase.desenhar(g);
         jogador.desenhar(g);
+        adversario.desenhar(g);
         bola.desenhar(g);
     }
 

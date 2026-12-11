@@ -136,4 +136,12 @@ public abstract class Fase {
     public int getRaioTrave() {
         return RAIO_TRAVE;
     }
+
+    public double getAceleracaoAdversario() {
+        return 0.07;
+    }
+
+    public double getVelocidadeMaximaAdversario() {
+        return 2.2;
+    }
 }

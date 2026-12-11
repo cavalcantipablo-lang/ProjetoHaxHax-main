@@ -11,6 +11,10 @@ import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
 import haxHax.partida.Partida;
+import haxHax.fisica.LadoGol;
+import haxHax.partida.Placar;
+import haxHax.partida.Cronometro;
+import haxHax.partida.ResultadoPartida;
 
 // Responsável pela execução da partida, HUD e controle da fase
 public class EstadoPartida extends EstadoJogo {
@@ -23,11 +27,22 @@ public class EstadoPartida extends EstadoJogo {
 
     private Fase faseAtual;
     private Partida partida;
+    private final Placar placar;
+    private final Cronometro cronometro;
+    private ResultadoPartida resultado;
+
+    private static final Font FONTE_PLACAR =
+            new Font(NOME_FONTE_PADRAO, Font.BOLD, 22);
 
     public EstadoPartida(JogoHaxHax jogo, Fase faseInicial) {
         super(jogo);
+
         this.faseAtual = faseInicial;
         this.partida = new Partida(faseInicial);
+        this.placar = new Placar();
+        this.cronometro = new Cronometro(30);
+        this.cronometro.iniciar();
+
         aplicarSkin();
     }
 
@@ -39,17 +54,93 @@ public class EstadoPartida extends EstadoJogo {
         }
     }
 
+    public void retomarCronometro() {
+
+        if (resultado == null) {
+            cronometro.iniciar();
+        }
+    }
+
+    public ResultadoPartida getResultado() {
+        return resultado;
+    }
+
     @Override
     public void atualizar() {
+
+        if (resultado != null) {
+            return;
+        }
+
         partida.atualizar();
+        cronometro.atualizar();
+
+        LadoGol gol = partida.consumirGol();
+
+        if (gol != null) {
+            placar.registrarGol(gol);
+        }
+
+        if (cronometro.isFinalizado()) {
+            resultado = placar.obterResultado();
+
+            if (faseAtual instanceof FaseSemifinal
+                    && resultado == ResultadoPartida.VITORIA) {
+                jogo.desbloquearFinal();
+            }
+
+            jogo.trocarEstado(new EstadoResultado(
+                    jogo,
+                    resultado,
+                    placar.getGolsJogador(),
+                    placar.getGolsAdversario(),
+                    faseAtual instanceof FaseSemifinal
+            ));
+
+            return;
+        }
     }
 
     @Override
     public void desenhar(Graphics2D g) {
         limparTela(g, COR_FUNDO_PARTIDA);
 
-        desenharCabecalhoFase(g);
+        desenharPlacar(g);
+        desenharCronometro(g);
+
         partida.desenhar(g);
+    }
+
+    private void desenharPlacar(Graphics2D g) {
+
+        String texto = "JOGADOR "
+                + placar.getGolsJogador()
+                + "  x  "
+                + placar.getGolsAdversario()
+                + " ADVERSARIO";
+
+        g.setColor(Color.WHITE);
+        g.setFont(FONTE_PLACAR);
+
+        int larguraTexto = g.getFontMetrics().stringWidth(texto);
+
+        int x = (JogoHaxHax.LARGURA - larguraTexto) / 2;
+
+        g.drawString(texto, x, 35);
+    }
+
+    private void desenharCronometro(Graphics2D g) {
+
+        g.setColor(Color.WHITE);
+        g.setFont(FONTE_PLACAR);
+
+        String tempo = cronometro.getTempoFormatado();
+
+        int larguraTexto = g.getFontMetrics().stringWidth(tempo);
+
+        int x = JogoHaxHax.LARGURA - larguraTexto - 30;
+
+        g.drawString(tempo, x, 35);
     }
 
     private void desenharCabecalhoFase(Graphics2D g) {
@@ -61,6 +152,10 @@ public class EstadoPartida extends EstadoJogo {
     @Override
     public void teclaPressionada(int codigoTecla) {
         if (codigoTecla == KeyEvent.VK_ESCAPE) {
+            if (resultado != null) {
+            return;
+        }
+            cronometro.parar();
             jogo.trocarEstado(new EstadoPausado(jogo, this));
             return;
         }
@@ -68,6 +163,12 @@ public class EstadoPartida extends EstadoJogo {
         if (codigoTecla == KeyEvent.VK_1) {
             faseAtual = new FaseSemifinal();
             partida = new Partida(faseAtual);
+            placar.reiniciar();
+            resultado = null;
+
+            cronometro.reiniciar();
+            cronometro.iniciar();
+
             aplicarSkin();
             return;
         }
@@ -75,6 +176,12 @@ public class EstadoPartida extends EstadoJogo {
         if (codigoTecla == KeyEvent.VK_2) {
             faseAtual = new FaseFinal();
             partida = new Partida(faseAtual);
+            placar.reiniciar();
+            resultado = null;
+
+            cronometro.reiniciar();
+            cronometro.iniciar();
+
             aplicarSkin();
             return;
         }

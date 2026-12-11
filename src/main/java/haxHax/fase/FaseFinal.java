@@ -14,4 +14,14 @@ public class FaseFinal extends Fase {
     protected void configurarCenario() {
         // Configuração da final (campo reduzido, obstáculos e IA mais capaz)
     }
+
+    @Override
+    public double getAceleracaoAdversario() {
+        return 0.1;
+    }
+
+    @Override
+    public double getVelocidadeMaximaAdversario() {
+        return 2.8;
+    }
 }

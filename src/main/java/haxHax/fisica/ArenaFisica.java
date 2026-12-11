@@ -3,6 +3,7 @@ package haxHax.fisica;
 import haxHax.jogador.Jogador;
 import haxHax.bola.Bola;
 import haxHax.entidade.ObjetoFisico;
+import haxHax.jogador.Adversario;
 
 public class ArenaFisica {
 
@@ -64,6 +65,32 @@ public class ArenaFisica {
         double maximoY = base + MARGEM_PAREDE_INVISIVEL - raio;
 
         limitarAoRetangulo(jogador, minimoX, maximoX, minimoY, maximoY);
+    }
+
+    // Parede invisível do adversário.
+    public void limitarAdversario(Adversario adversario) {
+
+        double raio = adversario.getRaio();
+
+        double direita = esquerda + largura;
+        double base = topo + altura;
+
+        double minimoX = esquerda - profundidadeGolJogador
+                - MARGEM_ATRAS_DO_GOL + raio;
+
+        double maximoX = direita + profundidadeGolJogador
+                + MARGEM_ATRAS_DO_GOL - raio;
+
+        double minimoY = topo - MARGEM_PAREDE_INVISIVEL + raio;
+        double maximoY = base + MARGEM_PAREDE_INVISIVEL - raio;
+
+        limitarAoRetangulo(
+                adversario,
+                minimoX,
+                maximoX,
+                minimoY,
+                maximoY
+        );
     }
 
     // Limites da bola, ela fica dentro do campo e só passa pela abertura do gol.
