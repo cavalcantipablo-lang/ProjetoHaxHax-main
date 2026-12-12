@@ -19,7 +19,7 @@ import java.awt.event.KeyEvent;
 // Responsável pela execução da partida e exibição do placar e cronômetro
 public class EstadoPartida extends EstadoJogo {
     private static final Color COR_FUNDO_PARTIDA = new Color(20, 70, 35);
-    private static final int DURACAO_PARTIDA_SEGUNDOS = 30;
+    private static final int DURACAO_PARTIDA_SEGUNDOS = 90;
     private static final int POSICAO_Y_HUD = 35;
     private static final int MARGEM_DIREITA_CRONOMETRO = 30;
 
@@ -74,6 +74,12 @@ public class EstadoPartida extends EstadoJogo {
         LadoGol gol = partida.consumirGol();
         if (gol != null) {
             placar.registrarGol(gol);
+
+            if (placar.atingiuLimiteDeGols()) {
+                cronometro.parar();
+                encerrarPartida();
+                return;
+            }
         }
 
         if (cronometro.isFinalizado()) {

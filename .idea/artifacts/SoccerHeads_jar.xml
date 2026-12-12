@@ -1,0 +1,9 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="SoccerHeads:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/SoccerHeads_jar</output-path>
+    <root id="archive" name="SoccerHeads.jar">
+      <element id="module-output" name="SoccerHeads" />
+      <element id="dir-copy" path="$PROJECT_DIR$/src/main/resources" />
+    </root>
+  </artifact>
+</component>

@@ -3,6 +3,8 @@ package haxHax.partida;
 import haxHax.fisica.LadoGol;
 
 public class Placar {
+    public static final int GOLS_PARA_VENCER = 3;
+
     private int golsJogador;
     private int golsAdversario;
 
@@ -27,6 +29,10 @@ public class Placar {
                 golsJogador++;
                 break;
         }
+    }
+
+    public boolean atingiuLimiteDeGols() {
+        return golsJogador >= GOLS_PARA_VENCER || golsAdversario >= GOLS_PARA_VENCER;
     }
 
     public int getGolsJogador() {
