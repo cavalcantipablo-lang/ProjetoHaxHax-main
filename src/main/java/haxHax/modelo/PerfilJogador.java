@@ -1,11 +1,14 @@
 package haxHax.modelo;
 
+import haxHax.loja.Poder;
 import haxHax.loja.Skin;
 import haxHax.util.RecursosVisuais;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 // Para encapsular o progresso, o saldo de moedas e o inventário de skinks do jogador
 public class PerfilJogador {
@@ -15,12 +18,16 @@ public class PerfilJogador {
     private final List<Skin> skins;
     private int skinEquipada;
     private boolean finalDesbloqueada;
+    private final Set<Poder> poderesComprados;
+    private Poder poderEquipado;
 
     public PerfilJogador() {
         this.moedas = 0;
         this.skins = new ArrayList<>();
         this.skinEquipada = NENHUMA_SKIN_EQUIPADA;
         this.finalDesbloqueada = false;
+        this.poderesComprados = EnumSet.noneOf(Poder.class);
+        this.poderEquipado = null;
 
         inicializarCatalogoSkins();
     }
@@ -87,6 +94,38 @@ public class PerfilJogador {
         moedas -= skin.getPreco();
         skin.marcarComoComprada();
         return true;
+    }
+
+    public boolean possuiPoder(Poder poder) {
+        return poder != null && poderesComprados.contains(poder);
+    }
+
+    public boolean comprarPoder(Poder poder) {
+        if (poder == null || possuiPoder(poder) || moedas < poder.getPreco()) {
+            return false;
+        }
+
+        moedas -= poder.getPreco();
+        poderesComprados.add(poder);
+        return true;
+    }
+
+    public Poder getPoderEquipado() {
+        return poderEquipado;
+    }
+
+    // Só equipa se o poder já foi comprado
+    public boolean equiparPoder(Poder poder) {
+        if (!possuiPoder(poder)) {
+            return false;
+        }
+
+        this.poderEquipado = poder;
+        return true;
+    }
+
+    public void desequiparPoder() {
+        this.poderEquipado = null;
     }
 
     public boolean isFinalDesbloqueada() {

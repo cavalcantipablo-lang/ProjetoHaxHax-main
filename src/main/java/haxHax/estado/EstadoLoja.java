@@ -1,6 +1,7 @@
 package haxHax.estado;
 
 import haxHax.JogoHaxHax;
+import haxHax.loja.Poder;
 import haxHax.loja.Skin;
 import haxHax.modelo.PerfilJogador;
 import haxHax.util.RecursosVisuais;
@@ -40,10 +41,15 @@ public class EstadoLoja extends EstadoJogo {
     private static final int TAMANHO_ICONE_PRECO = 20;
     private static final Color COR_PAINEL = new Color(0, 70, 25, 200);
 
+    private static final int LINHA_PODER_ALTURA = 56;
+    private static final int PODER_TEXTO_X = PAINEL_X + 30;
+    private static final int PODER_PRIMEIRA_LINHA_Y = PAINEL_Y + 40;
+
     private static final Font FONTE_TITULO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 40);
     private static final Font FONTE_MOEDAS = new Font(NOME_FONTE_PADRAO, Font.BOLD, 28);
     private static final Font FONTE_ABA = new Font(NOME_FONTE_PADRAO, Font.BOLD, 26);
     private static final Font FONTE_CONTEUDO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 24);
+    private static final Font FONTE_DESCRICAO_PODER = new Font(NOME_FONTE_PADRAO, Font.PLAIN, 15);
     private static final Font FONTE_NOME_SKIN = new Font(NOME_FONTE_PADRAO, Font.BOLD, 16);
     private static final Font FONTE_RODAPE = new Font(NOME_FONTE_PADRAO, Font.BOLD, 18);
 
@@ -51,6 +57,7 @@ public class EstadoLoja extends EstadoJogo {
     private int abaSelecionada;
     private int skinSelecionada;
     private int primeiraVisivel;
+    private int poderSelecionado;
     private String mensagem = "";
 
     public EstadoLoja(JogoHaxHax jogo) {
@@ -59,6 +66,7 @@ public class EstadoLoja extends EstadoJogo {
         this.abaSelecionada = ABA_PODERES;
         this.skinSelecionada = 0;
         this.primeiraVisivel = 0;
+        this.poderSelecionado = 0;
     }
 
     @Override
@@ -77,7 +85,7 @@ public class EstadoLoja extends EstadoJogo {
         g.setColor(Color.WHITE);
         desenharTextoCentralizado(
                 g,
-                "Setas ↑ ↓ trocam de abas | Setas ← → trocam de opções | ESC -> Voltar",
+                "Setas ↑ ↓ trocam de abas | ← → trocam de opções | ENTER comprar/equipar | ESC -> Voltar",
                 FONTE_RODAPE,
                 POSICAO_Y_RODAPE
         );
@@ -116,7 +124,8 @@ public class EstadoLoja extends EstadoJogo {
     private void desenharConteudoAba(Graphics2D g) {
         g.setColor(Color.WHITE);
         if (abaSelecionada == ABA_PODERES) {
-            desenharTextoCentralizado(g, "Poderes (em breve)", FONTE_CONTEUDO, 0);
+            desenharPainelPoderes(g);
+            desenharMensagemPoder(g);
             return;
         }
 
@@ -124,7 +133,68 @@ public class EstadoLoja extends EstadoJogo {
         desenharMensagemAcao(g);
     }
 
-    private void desenharPainelSkins(Graphics2D g) {
+    private void desenharPainelPoderes(Graphics2D g) {
+        desenharFundoPainel(g);
+
+        PerfilJogador perfil = jogo.getPerfilJogador();
+        Poder[] poderes = Poder.values();
+
+        for (int i = 0; i < poderes.length; i++) {
+            Poder poder = poderes[i];
+            int linhaY = PODER_PRIMEIRA_LINHA_Y + i * LINHA_PODER_ALTURA;
+            boolean selecionado = i == poderSelecionado;
+            boolean comprado = perfil.possuiPoder(poder);
+            boolean equipado = perfil.getPoderEquipado() == poder;
+
+            g.setFont(FONTE_CONTEUDO);
+            g.setColor(selecionado ? Color.YELLOW : Color.WHITE);
+            String marcador = selecionado ? "> " : "   ";
+            g.drawString(marcador + poder.getNome(), PODER_TEXTO_X, linhaY);
+
+            String situacao;
+            if (equipado) {
+                situacao = "EQUIPADO";
+                g.setColor(Color.YELLOW);
+            } else if (comprado) {
+                situacao = "COMPRADO";
+                g.setColor(Color.GREEN);
+            } else {
+                situacao = poder.getPreco() + " moedas";
+                g.setColor(Color.WHITE);
+            }
+            FontMetrics metricas = g.getFontMetrics();
+            g.drawString(situacao,
+                    PAINEL_X + PAINEL_LARGURA - 30 - metricas.stringWidth(situacao), linhaY);
+
+            g.setFont(FONTE_DESCRICAO_PODER);
+            g.setColor(Color.LIGHT_GRAY);
+            g.drawString(poder.getDescricao(), PODER_TEXTO_X + 28, linhaY + 22);
+        }
+    }
+
+    private void desenharMensagemPoder(Graphics2D g) {
+        PerfilJogador perfil = jogo.getPerfilJogador();
+        Poder poder = Poder.values()[poderSelecionado];
+
+        String acao;
+        if (perfil.getPoderEquipado() == poder) {
+            acao = "EQUIPADO - ENTER para desequipar";
+        } else if (perfil.possuiPoder(poder)) {
+            acao = "ENTER para equipar";
+        } else {
+            acao = "ENTER para comprar";
+        }
+
+        int textoY = PAINEL_Y + PAINEL_ALTURA + 30;
+        g.setColor(Color.WHITE);
+        desenharTextoEmY(g, acao, FONTE_RODAPE, textoY);
+
+        g.setColor(Color.RED);
+        desenharTextoEmY(g, mensagem, FONTE_RODAPE, textoY + 26);
+    }
+
+    // Painel verde escuro semitransparente, compartilhado pelas abas de poderes e skins
+    private void desenharFundoPainel(Graphics2D g) {
         Stroke tracoOriginal = g.getStroke();
 
         g.setColor(COR_PAINEL);
@@ -134,6 +204,10 @@ public class EstadoLoja extends EstadoJogo {
         g.setStroke(new BasicStroke(2));
         g.drawRoundRect(PAINEL_X, PAINEL_Y, PAINEL_LARGURA, PAINEL_ALTURA, RAIO_BORDA_PAINEL, RAIO_BORDA_PAINEL);
         g.setStroke(tracoOriginal);
+    }
+
+    private void desenharPainelSkins(Graphics2D g) {
+        desenharFundoPainel(g);
 
         int total = jogo.getPerfilJogador().getSkins().size();
         int quantidade = Math.min(SKINS_VISIVEIS, total);
@@ -176,6 +250,14 @@ public class EstadoLoja extends EstadoJogo {
         FontMetrics metricas = g.getFontMetrics();
         int nomeY = imagemY + TAMANHO_SKIN + 30;
         g.drawString(skin.getNome(), centroX - metricas.stringWidth(skin.getNome()) / 2, nomeY);
+
+        if (skin.isComprada()) {
+            boolean equipada = perfil.getSkinEquipada() == indice;
+            String situacao = equipada ? "EQUIPADA" : "COMPRADA";
+            g.setColor(equipada ? Color.YELLOW : Color.GREEN);
+            g.drawString(situacao, centroX - metricas.stringWidth(situacao) / 2, nomeY + 26);
+            return;
+        }
 
         String valor = String.valueOf(skin.getPreco());
         int larguraValor = metricas.stringWidth(valor);
@@ -224,9 +306,9 @@ public class EstadoLoja extends EstadoJogo {
         if (codigoTecla == KeyEvent.VK_UP || codigoTecla == KeyEvent.VK_DOWN) {
             trocarAba();
         } else if (codigoTecla == KeyEvent.VK_LEFT) {
-            trocarSkin(-1);
+            trocarOpcao(-1);
         } else if (codigoTecla == KeyEvent.VK_RIGHT) {
-            trocarSkin(1);
+            trocarOpcao(1);
         } else if (codigoTecla == KeyEvent.VK_ENTER) {
             acaoEnter();
         } else if (codigoTecla == KeyEvent.VK_ESCAPE) {
@@ -239,8 +321,11 @@ public class EstadoLoja extends EstadoJogo {
         mensagem = "";
     }
 
-    private void trocarSkin(int direcao) {
+    private void trocarOpcao(int direcao) {
         if (abaSelecionada == ABA_PODERES) {
+            int totalPoderes = Poder.values().length;
+            poderSelecionado = (poderSelecionado + direcao + totalPoderes) % totalPoderes;
+            mensagem = "";
             return;
         }
         int total = jogo.getPerfilJogador().getSkins().size();
@@ -259,8 +344,23 @@ public class EstadoLoja extends EstadoJogo {
         primeiraVisivel = Math.max(0, Math.min(primeiraVisivel, Math.max(0, total - SKINS_VISIVEIS)));
     }
 
+    private void acaoEnterPoder() {
+        PerfilJogador perfil = jogo.getPerfilJogador();
+        Poder poder = Poder.values()[poderSelecionado];
+        mensagem = "";
+
+        if (perfil.getPoderEquipado() == poder) {
+            perfil.desequiparPoder();
+        } else if (perfil.possuiPoder(poder)) {
+            perfil.equiparPoder(poder);
+        } else if (!perfil.comprarPoder(poder)) {
+            mensagem = "Moedas insuficientes.";
+        }
+    }
+
     private void acaoEnter() {
         if (abaSelecionada == ABA_PODERES) {
+            acaoEnterPoder();
             return;
         }
 
