@@ -1,0 +1,9 @@
+<component name="ArtifactManager">
+  <artifact type="jar" build-on-make="true" name="HAXHAX">
+    <output-path>$PROJECT_DIR$/../out/artifacts/HAXHAX</output-path>
+    <root id="archive" name="HAXHAX.jar">
+      <element id="module-output" name="ProjetoHaxHax-main" />
+      <element id="dir-copy" path="$PROJECT_DIR$/main/resources/imagens" />
+    </root>
+  </artifact>
+</component>

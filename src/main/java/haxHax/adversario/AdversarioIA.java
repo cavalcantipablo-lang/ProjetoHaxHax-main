@@ -5,15 +5,16 @@ import haxHax.fase.Fase;
 import haxHax.jogador.Adversario;
 
 public class AdversarioIA {
-    private static final double DISTANCIA_CHUTE = 34.0;
-    private static final double DISTANCIA_PARADA = 8.0;
-    private static final double DISTANCIA_POSICIONAMENTO = 34.0;
-    private static final double FORCA_CHUTE = 5.0;
-    private static final double DISTANCIA_GUARDA = 65.0;
-    private static final double DISTANCIA_INTERCEPTACAO = 95.0;
+    private static final double DISTANCIA_CHUTE = 38.0;
+    private static final double DISTANCIA_PARADA = 4.0;
+    private static final double DISTANCIA_CONTORNO = 32.0;
+    private static final double FORCA_CHUTE = 5.5;
+    private static final double DISTANCIA_GUARDA = 60.0;
+    private static final double DISTANCIA_INTERCEPTACAO = 110.0;
     private static final double ZONA_PERIGO = 170.0;
+    private static final double MARGEM_QUINA = 42.0;
 
-    private static final int INTERVALO_CHUTES = 55;
+    private static final int INTERVALO_CHUTES = 25;
 
     private int tempoParaNovoChute;
 
@@ -22,69 +23,137 @@ public class AdversarioIA {
             tempoParaNovoChute--;
         }
 
-        double golEsquerdoX = fase.getCampoX() - fase.getProfundidadeGol();
+        double golEsquerdoX = fase.getCampoX();
         double golY = fase.getGolY() + fase.getGolAltura() / 2.0;
 
-        if (podeChutar(adversario, bola, golEsquerdoX, golY)) {
-            chutar(bola, golEsquerdoX, golY);
+        // Se a bola estiver presa na quina, ele vai querer cruzar
+        boolean bolaPresaNaQuina = isBolaNaQuina(bola, fase);
+        double alvoFinalX = bolaPresaNaQuina ? fase.getCampoX() + 140.0 : golEsquerdoX;
+        double alvoFinalY = bolaPresaNaQuina ? fase.getCampoY() + fase.getCampoAltura() / 2.0 : golY;
+
+        if (podeChutar(adversario, bola, alvoFinalX, alvoFinalY, bolaPresaNaQuina)) {
+            chutar(bola, alvoFinalX, alvoFinalY);
             tempoParaNovoChute = INTERVALO_CHUTES;
             return;
         }
 
-        double golDireitoX = fase.getCampoX()
-                + fase.getCampoLargura()
-                + fase.getProfundidadeGol();
-        boolean bolaEmPerigo =
-                golDireitoX - bola.getX() < ZONA_PERIGO;
+        double golDireitoX = fase.getCampoX() + fase.getCampoLargura();
+        boolean bolaEmPerigo = (golDireitoX - bola.getX()) < ZONA_PERIGO
+                && bola.getX() > adversario.getX() - 10.0;
 
-        if (bolaEmPerigo) {
-            defender(adversario, bola, golDireitoX);
+        if (bolaEmPerigo && !bolaPresaNaQuina) {
+            defender(adversario, bola, fase, golDireitoX);
         } else {
-            atacar(adversario, bola, golEsquerdoX, golY);
+            atacar(adversario, bola, fase, alvoFinalX, alvoFinalY, bolaPresaNaQuina);
         }
     }
 
-    private void atacar(Adversario adversario, Bola bola,
-                        double golX, double golY) {
+    private void atacar(Adversario adversario, Bola bola, Fase fase,
+                        double alvoGolX, double alvoGolY, boolean bolaPresaNaQuina) {
 
-        double direcaoX = bola.getX() - golX;
-        double direcaoY = bola.getY() - golY;
-        double distancia = distancia(direcaoX, direcaoY);
-
-        if (distancia == 0) {
-            adversario.frear();
+        if (bolaPresaNaQuina) {
+            resolverBolaNaQuina(adversario, bola, fase);
             return;
         }
 
-        double alvoX = bola.getX()
-                + direcaoX / distancia * DISTANCIA_POSICIONAMENTO;
-        double alvoY = bola.getY()
-                + direcaoY / distancia * DISTANCIA_POSICIONAMENTO;
+        double direcaoX = bola.getX() - alvoGolX;
+        double direcaoY = bola.getY() - alvoGolY;
+        double distanciaGol = distancia(direcaoX, direcaoY);
+
+        if (distanciaGol == 0) {
+            moverAte(adversario, bola.getX(), bola.getY());
+            return;
+        }
+
+        // Verifica se o adversário já está atrás da bola em relação ao alvo
+        double alinhamento = (adversario.getX() - bola.getX()) * direcaoX
+                + (adversario.getY() - bola.getY()) * direcaoY;
+
+        if (alinhamento > 0) {
+            moverAte(adversario, bola.getX(), bola.getY());
+            return;
+        }
+
+        // Contorna a bola para ficar entre ela e o campo
+        double alvoX = bola.getX() + (direcaoX / distanciaGol) * DISTANCIA_CONTORNO;
+        double alvoY = bola.getY() + (direcaoY / distanciaGol) * DISTANCIA_CONTORNO;
+
+        if (Math.abs(adversario.getY() - bola.getY()) < adversario.getRaio() * 1.5
+                && adversario.getX() < bola.getX()) {
+            double centroCampoY = fase.getCampoY() + fase.getCampoAltura() / 2.0;
+            double desvioY = (bola.getY() < centroCampoY) ? 36.0 : -36.0;
+            alvoY = bola.getY() + desvioY;
+        }
+
+        double margem = adversario.getRaio() + 2.0;
+        alvoX = limitar(alvoX, fase.getCampoX() + margem, fase.getCampoX() + fase.getCampoLargura() - margem);
+        alvoY = limitar(alvoY, fase.getCampoY() + margem, fase.getCampoY() + fase.getCampoAltura() - margem);
 
         moverAte(adversario, alvoX, alvoY);
     }
 
-    private void defender(Adversario adversario, Bola bola, double golX) {
+    private void resolverBolaNaQuina(Adversario adversario, Bola bola, Fase fase) {
+        double centroCampoY = fase.getCampoY() + fase.getCampoAltura() / 2.0;
+        double margemParede = adversario.getRaio() + 2.0;
+
+        // Evita o 'prensamento' da bola contra a quina
+        boolean quinaSuperior = bola.getY() < centroCampoY;
+        boolean quinaEsquerda = bola.getX() < fase.getCampoX() + fase.getCampoLargura() / 2.0;
+
+        double alvoX = quinaEsquerda
+                ? fase.getCampoX() + margemParede
+                : fase.getCampoX() + fase.getCampoLargura() - margemParede;
+
+        double deslocamentoVertical = quinaSuperior ? -26.0 : 26.0;
+        double alvoY = limitar(
+                bola.getY() + deslocamentoVertical,
+                fase.getCampoY() + margemParede,
+                fase.getCampoY() + fase.getCampoAltura() - margemParede
+        );
+
+        // Se já está preparado para cruzar, avança na bola para tirá-la do canto
+        if (distancia(adversario.getX() - alvoX, adversario.getY() - alvoY) < 14.0) {
+            moverAte(adversario, bola.getX(), bola.getY());
+        } else {
+            moverAte(adversario, alvoX, alvoY);
+        }
+    }
+
+    private boolean isBolaNaQuina(Bola bola, Fase fase) {
+        double esquerda = fase.getCampoX();
+        double direita = esquerda + fase.getCampoLargura();
+        double topo = fase.getCampoY();
+        double base = topo + fase.getCampoAltura();
+
+        boolean pertoBordaHorizontal = (bola.getY() - topo) < MARGEM_QUINA
+                || (base - bola.getY()) < MARGEM_QUINA;
+        boolean pertoBordaVertical = (bola.getX() - esquerda) < MARGEM_QUINA
+                || (direita - bola.getX()) < MARGEM_QUINA;
+
+        return pertoBordaHorizontal && pertoBordaVertical;
+    }
+
+    private void defender(Adversario adversario, Bola bola, Fase fase, double golDireitoX) {
         double distanciaBola = distancia(
                 bola.getX() - adversario.getX(),
                 bola.getY() - adversario.getY()
         );
 
-        // Vai disputar a bola quando ela está próxima
         if (distanciaBola <= DISTANCIA_INTERCEPTACAO) {
             moverAte(adversario, bola.getX(), bola.getY());
             return;
         }
 
-        // Protege a região do gol acompanhando a altura da bola
-        double alvoX = golX - DISTANCIA_GUARDA;
-        double alvoY = bola.getY();
+        double alvoX = golDireitoX - DISTANCIA_GUARDA;
+        double golTopo = fase.getGolY() + adversario.getRaio();
+        double golBase = fase.getGolY() + fase.getGolAltura() - adversario.getRaio();
+        double alvoY = limitar(bola.getY(), golTopo, golBase);
 
         moverAte(adversario, alvoX, alvoY);
     }
 
     private boolean podeChutar(Adversario adversario, Bola bola,
-                               double golX, double golY) {
+                               double alvoX, double alvoY, boolean bolaPresaNaQuina) {
 
         if (tempoParaNovoChute > 0) {
             return false;
@@ -99,19 +168,24 @@ public class AdversarioIA {
             return false;
         }
 
-        double direcaoGolX = bola.getX() - golX;
-        double direcaoGolY = bola.getY() - golY;
+        // Na quina, cruza ao encostar para tirar a bola do canto em direção ao meio
+        if (bolaPresaNaQuina) {
+            return true;
+        }
+
+        double direcaoAlvoX = bola.getX() - alvoX;
+        double direcaoAlvoY = bola.getY() - alvoY;
 
         double alinhamento =
-                (adversario.getX() - bola.getX()) * direcaoGolX
-                        + (adversario.getY() - bola.getY()) * direcaoGolY;
+                (adversario.getX() - bola.getX()) * direcaoAlvoX
+                        + (adversario.getY() - bola.getY()) * direcaoAlvoY;
 
-        return alinhamento > 0;
+        return alinhamento >= -5.0;
     }
 
-    private void chutar(Bola bola, double golX, double golY) {
-        double direcaoX = golX - bola.getX();
-        double direcaoY = golY - bola.getY();
+    private void chutar(Bola bola, double alvoX, double alvoY) {
+        double direcaoX = alvoX - bola.getX();
+        double direcaoY = alvoY - bola.getY();
         double distancia = distancia(direcaoX, direcaoY);
 
         if (distancia == 0) {
@@ -133,6 +207,10 @@ public class AdversarioIA {
         } else {
             adversario.frear();
         }
+    }
+
+    private double limitar(double valor, double minimo, double maximo) {
+        return Math.max(minimo, Math.min(maximo, valor));
     }
 
     private double distancia(double x, double y) {

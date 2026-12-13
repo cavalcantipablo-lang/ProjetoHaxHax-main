@@ -2,6 +2,7 @@ package haxHax.modelo;
 
 import haxHax.loja.Poder;
 import haxHax.loja.Skin;
+import haxHax.persistencia.PersistenciaPerfil;
 import haxHax.util.RecursosVisuais;
 
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ public class PerfilJogador {
     private boolean finalDesbloqueada;
     private final Set<Poder> poderesComprados;
     private Poder poderEquipado;
+    private PersistenciaPerfil persistencia;
 
     public PerfilJogador() {
         this.moedas = 0;
@@ -30,6 +32,57 @@ public class PerfilJogador {
         this.poderEquipado = null;
 
         inicializarCatalogoSkins();
+    }
+
+    public void vincularPersistencia(PersistenciaPerfil persistencia) {
+        this.persistencia = persistencia;
+    }
+
+    private void salvarAlteracoes() {
+        if (persistencia != null) {
+            persistencia.salvar(this);
+        }
+    }
+
+    public void restaurarDadosPersistidos(
+            int moedas,
+            boolean finalDesbloqueada,
+            List<Integer> indicesSkinsCompradas,
+            int indiceSkinEquipada,
+            List<Poder> poderes,
+            Poder poderEquipado) {
+
+        this.moedas = Math.max(0, moedas);
+        this.finalDesbloqueada = finalDesbloqueada;
+
+        if (indicesSkinsCompradas != null) {
+            for (int indice : indicesSkinsCompradas) {
+                if (isIndiceSkinValido(indice)) {
+                    skins.get(indice).marcarComoComprada();
+                }
+            }
+        }
+
+        if (isIndiceSkinValido(indiceSkinEquipada) && skins.get(indiceSkinEquipada).isComprada()) {
+            this.skinEquipada = indiceSkinEquipada;
+        } else {
+            this.skinEquipada = NENHUMA_SKIN_EQUIPADA;
+        }
+
+        this.poderesComprados.clear();
+        if (poderes != null) {
+            for (Poder poder : poderes) {
+                if (poder != null) {
+                    this.poderesComprados.add(poder);
+                }
+            }
+        }
+
+        if (poderEquipado != null && this.poderesComprados.contains(poderEquipado)) {
+            this.poderEquipado = poderEquipado;
+        } else {
+            this.poderEquipado = null;
+        }
     }
 
     private void inicializarCatalogoSkins() {
@@ -54,6 +107,7 @@ public class PerfilJogador {
             return;
         }
         this.moedas += quantidade;
+        salvarAlteracoes();
     }
 
     public boolean gastarMoedas(int valor) {
@@ -83,11 +137,13 @@ public class PerfilJogador {
 
         if (skins.get(indiceSkin).isComprada()) {
             this.skinEquipada = indiceSkin;
+            salvarAlteracoes();
         }
     }
 
     public void desequiparSkin() {
         this.skinEquipada = NENHUMA_SKIN_EQUIPADA;
+        salvarAlteracoes();
     }
 
     public boolean comprarSkin(int indiceSkin) {
@@ -101,7 +157,12 @@ public class PerfilJogador {
         }
 
         skin.marcarComoComprada();
+        salvarAlteracoes();
         return true;
+    }
+
+    public Set<Poder> getPoderesComprados() {
+        return Collections.unmodifiableSet(poderesComprados);
     }
 
     public boolean possuiPoder(Poder poder) {
@@ -114,6 +175,7 @@ public class PerfilJogador {
         }
 
         poderesComprados.add(poder);
+        salvarAlteracoes();
         return true;
     }
 
@@ -127,11 +189,13 @@ public class PerfilJogador {
         }
 
         this.poderEquipado = poder;
+        salvarAlteracoes();
         return true;
     }
 
     public void desequiparPoder() {
         this.poderEquipado = null;
+        salvarAlteracoes();
     }
 
     public boolean isFinalDesbloqueada() {
@@ -140,5 +204,6 @@ public class PerfilJogador {
 
     public void desbloquearFinal() {
         this.finalDesbloqueada = true;
+        salvarAlteracoes();
     }
 }

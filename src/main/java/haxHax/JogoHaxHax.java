@@ -3,6 +3,7 @@ package haxHax;
 import haxHax.estado.EstadoJogo;
 import haxHax.estado.EstadoMenu;
 import haxHax.modelo.PerfilJogador;
+import haxHax.persistencia.PersistenciaPerfil;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
@@ -27,8 +28,16 @@ public class JogoHaxHax extends JPanel {
         setPreferredSize(new Dimension(LARGURA, ALTURA));
         setFocusable(true);
 
-        this.perfilJogador = new PerfilJogador();
         this.estadoAtual = new EstadoMenu(this);
+        this.perfilJogador = new PerfilJogador();
+
+        PersistenciaPerfil persistencia = new PersistenciaPerfil();
+        persistencia.carregar(this.perfilJogador);
+        this.perfilJogador.vincularPersistencia(persistencia);
+
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            persistencia.salvar(this.perfilJogador);
+        }));
 
         configurarControles();
 

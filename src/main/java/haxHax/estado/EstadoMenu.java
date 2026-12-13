@@ -12,10 +12,15 @@ public class EstadoMenu extends EstadoJogo {
     private static final String[] OPCOES = {"Jogar", "Sair"};
     private static final int OPCAO_JOGAR = 0;
     private static final int ESPACAMENTO_OPCOES = 50;
-    private static final int POSICAO_Y_TITULO = -120;
+    private static final int POSICAO_Y_TITULO = -130;
+    private static final int POSICAO_Y_TITULO_CONTROLES = 120;
+    private static final int POSICAO_Y_CONTROLES_JOGO = 150;
+    private static final int POSICAO_Y_CONTROLES_MENU = 175;
 
     private static final Font FONTE_TITULO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 30);
     private static final Font FONTE_OPCAO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 32);
+    private static final Font FONTE_TITULO_CONTROLES = new Font(NOME_FONTE_PADRAO, Font.BOLD, 16);
+    private static final Font FONTE_CONTROLES = new Font(NOME_FONTE_PADRAO, Font.PLAIN, 15);
 
     private int indiceSelecionado;
 
@@ -40,8 +45,23 @@ public class EstadoMenu extends EstadoJogo {
             boolean selecionada = (i == indiceSelecionado);
             g.setColor(selecionada ? Color.YELLOW : Color.WHITE);
             String textoExibido = selecionada ? "> " + OPCOES[i] : OPCOES[i];
-            desenharTextoCentralizado(g, textoExibido, FONTE_OPCAO, i * ESPACAMENTO_OPCOES);
+            desenharTextoCentralizado(g, textoExibido, FONTE_OPCAO, i * ESPACAMENTO_OPCOES - 20);
         }
+
+        desenharControles(g);
+    }
+
+    private void desenharControles(Graphics2D g) {
+        g.setColor(Color.YELLOW);
+        desenharTextoCentralizado(g, "CONTROLES", FONTE_TITULO_CONTROLES, POSICAO_Y_TITULO_CONTROLES);
+
+        g.setColor(Color.LIGHT_GRAY);
+        desenharTextoCentralizado(
+                g,
+                "Setas ou WASD -> Mover  |  ESPAÇO -> Chutar",
+                FONTE_CONTROLES,
+                POSICAO_Y_CONTROLES_JOGO
+        );
     }
 
     @Override
