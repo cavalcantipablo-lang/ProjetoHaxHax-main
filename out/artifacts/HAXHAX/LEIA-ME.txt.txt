@@ -1,0 +1,20 @@
+========================================
+               HAXHAX
+========================================
+
+REQUISITOS
+- Java 17 ou superior instalado (JRE ou JDK)
+
+COMO EXECUTAR
+1. Dê um duplo clique no arquivo HAXHAX.jar
+2. Caso isso não o abra automaticamente (ou executa com outro programa),
+   abra o terminal na pasta do jogo e execute:
+   java -jar HAXHAX.jar
+
+CONTROLES
+- Partida: Setas ou WASD (Mover) | ESPAÇO (Chutar) | ESC (Pausar)
+
+PROGRESSO E SAVE
+- Suas moedas, uniformes e poderes são salvos automaticamente no arquivo
+  "haxhax_save.properties", que vai ser criado na mesma pasta após a primeira run
+- Para reiniciar o progresso do zero, apague esse arquivo com o jogo fechado
