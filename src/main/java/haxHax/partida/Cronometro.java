@@ -2,10 +2,11 @@ package haxHax.partida;
 
 public class Cronometro {
     private static final int DURACAO_PADRAO = 120;
+    private static final long NANOS_POR_SEGUNDO = 1_000_000_000L;
 
-    private long tempoRestante;
-    private long ultimoInstante;
-    private boolean ativo;
+    private volatile long tempoRestante;
+    private volatile long ultimoInstante;
+    private volatile boolean ativo;
     private final long duracaoInicial;
 
     public Cronometro() {
@@ -19,45 +20,42 @@ public class Cronometro {
             );
         }
 
-        this.duracaoInicial = duracaoSegundos * 1_000_000_000L;
+        this.duracaoInicial = duracaoSegundos * NANOS_POR_SEGUNDO;
         this.tempoRestante = duracaoInicial;
         this.ativo = false;
     }
 
-    public void iniciar() {
+    public synchronized void iniciar() {
         if (!ativo && !isFinalizado()) {
             ultimoInstante = System.nanoTime();
             ativo = true;
         }
     }
 
-    public void atualizar() {
+    public synchronized void atualizar() {
         if (!ativo) {
             return;
         }
 
         long instanteAtual = System.nanoTime();
-        long tempoDecorrido = instanteAtual - ultimoInstante;
+        long tempoDecorrido = Math.max(0L, instanteAtual - ultimoInstante);
 
-        tempoRestante = Math.max(
-                0,
-                tempoRestante - tempoDecorrido
-        );
-
+        tempoRestante = Math.max(0L, tempoRestante - tempoDecorrido);
         ultimoInstante = instanteAtual;
 
-        if (tempoRestante == 0) {
+        if (tempoRestante == 0L) {
             ativo = false;
         }
     }
 
-    public void parar() {
+    public synchronized void parar() {
         atualizar();
         ativo = false;
     }
 
-    public void reiniciar() {
+    public synchronized void reiniciar() {
         tempoRestante = duracaoInicial;
+        ultimoInstante = System.nanoTime();
         ativo = false;
     }
 
@@ -70,7 +68,7 @@ public class Cronometro {
     }
 
     public long getTempoRestanteEmSegundos() {
-        return (tempoRestante + 999_999_999L) / 1_000_000_000L;
+        return (tempoRestante + 999_999_999L) / NANOS_POR_SEGUNDO;
     }
 
     public String getTempoFormatado() {
@@ -82,7 +80,7 @@ public class Cronometro {
     }
 
     public boolean isFinalizado() {
-        return tempoRestante <= 0;
+        return tempoRestante <= 0L;
     }
 
     public boolean isAtivo() {

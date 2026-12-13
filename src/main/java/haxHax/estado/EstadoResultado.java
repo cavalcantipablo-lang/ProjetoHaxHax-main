@@ -1,7 +1,9 @@
 package haxHax.estado;
 
 import haxHax.JogoHaxHax;
+import haxHax.fase.Fase;
 import haxHax.fase.FaseFinal;
+import haxHax.fase.FaseSemifinal;
 import haxHax.partida.ResultadoPartida;
 
 import java.awt.Color;
@@ -13,8 +15,9 @@ import java.awt.event.KeyEvent;
 public class EstadoResultado extends EstadoJogo {
     private static final Color COR_SOBREPOSICAO = new Color(0, 0, 0, 190);
     private static final int POSICAO_Y_TITULO = -70;
-    private static final int POSICAO_Y_INSTRUCAO_CONTINUAR = 90;
-    private static final int POSICAO_Y_INSTRUCAO_MENU = 125;
+    private static final int POSICAO_Y_INSTRUCAO_PRIMARIA = 90;
+    private static final int POSICAO_Y_INSTRUCAO_SECUNDARIA = 125;
+    private static final int POSICAO_Y_RECOMPENSA = 45;
 
     private static final Font FONTE_TITULO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 42);
     private static final Font FONTE_PLACAR = new Font(NOME_FONTE_PADRAO, Font.BOLD, 28);
@@ -57,8 +60,52 @@ public class EstadoResultado extends EstadoJogo {
         String textoPlacar = golsJogador + "  x  " + golsAdversario;
         desenharTextoCentralizado(g, textoPlacar, FONTE_PLACAR, 0);
 
-        desenharTextoCentralizado(g, "ENTER -> Continuar", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_CONTINUAR);
-        desenharTextoCentralizado(g, "ESC -> Menu principal", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_MENU);
+        if (resultado == ResultadoPartida.VITORIA) {
+            int moedasGanhas = resultadoSemifinal ? 2 : 5;
+            g.setColor(Color.YELLOW);
+            desenharTextoCentralizado(
+                    g,
+                    "Você ganhou " + moedasGanhas + " moedas!",
+                    FONTE_INSTRUCAO,
+                    POSICAO_Y_RECOMPENSA
+            );
+            g.setColor(Color.WHITE);
+        }
+
+        desenharInstrucoes(g);
+    }
+
+    private void desenharInstrucoes(Graphics2D g) {
+        if (isDerrota()) {
+            desenharTextoCentralizado(g, "ESC -> Menu principal", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_PRIMARIA);
+            return;
+        }
+
+        if (isEmpate()) {
+            desenharTextoCentralizado(g, "ESC -> Jogar novamente", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_PRIMARIA);
+            desenharTextoCentralizado(g, "M -> Menu principal", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_SECUNDARIA);
+            return;
+        }
+
+        if (isVitoriaFinal()) {
+            desenharTextoCentralizado(g, "M -> Menu principal", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_PRIMARIA);
+            return;
+        }
+
+        desenharTextoCentralizado(g, "ENTER -> Continuar", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_PRIMARIA);
+        desenharTextoCentralizado(g, "ESC -> Menu principal", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_SECUNDARIA);
+    }
+
+    private boolean isDerrota() {
+        return resultado == ResultadoPartida.DERROTA;
+    }
+
+    private boolean isEmpate() {
+        return resultado == ResultadoPartida.EMPATE;
+    }
+
+    private boolean isVitoriaFinal() {
+        return resultado == ResultadoPartida.VITORIA && !resultadoSemifinal;
     }
 
     private String obterTextoResultado() {
@@ -76,12 +123,33 @@ public class EstadoResultado extends EstadoJogo {
 
     @Override
     public void teclaPressionada(int codigoTecla) {
+        if (isDerrota()) {
+            if (codigoTecla == KeyEvent.VK_ESCAPE) {
+                jogo.trocarEstado(new EstadoMenu(jogo));
+            }
+            return;
+        }
+
+        if (isEmpate()) {
+            if (codigoTecla == KeyEvent.VK_ESCAPE) {
+                reiniciarFaseEmpatada();
+            } else if (codigoTecla == KeyEvent.VK_M) {
+                jogo.trocarEstado(new EstadoMenu(jogo));
+            }
+            return;
+        }
+
+        if (isVitoriaFinal()) {
+            if (codigoTecla == KeyEvent.VK_M) {
+                jogo.trocarEstado(new EstadoMenu(jogo));
+            }
+            return;
+        }
+
         if (codigoTecla == KeyEvent.VK_ENTER) {
             boolean finalDesbloqueada = jogo.getPerfilJogador().isFinalDesbloqueada();
 
-            if (resultadoSemifinal && resultado == ResultadoPartida.VITORIA && finalDesbloqueada) {
-                jogo.trocarEstado(new EstadoPartida(jogo, new FaseFinal()));
-            } else if (!resultadoSemifinal && finalDesbloqueada && resultado != ResultadoPartida.VITORIA) {
+            if (resultadoSemifinal && finalDesbloqueada) {
                 jogo.trocarEstado(new EstadoPartida(jogo, new FaseFinal()));
             } else {
                 jogo.trocarEstado(new EstadoModos(jogo));
@@ -89,5 +157,10 @@ public class EstadoResultado extends EstadoJogo {
         } else if (codigoTecla == KeyEvent.VK_ESCAPE) {
             jogo.trocarEstado(new EstadoMenu(jogo));
         }
+    }
+
+    private void reiniciarFaseEmpatada() {
+        Fase faseAtual = resultadoSemifinal ? new FaseSemifinal() : new FaseFinal();
+        jogo.trocarEstado(new EstadoPartida(jogo, faseAtual));
     }
 }

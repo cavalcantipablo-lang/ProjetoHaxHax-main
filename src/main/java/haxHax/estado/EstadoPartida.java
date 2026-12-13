@@ -22,6 +22,8 @@ public class EstadoPartida extends EstadoJogo {
     private static final int DURACAO_PARTIDA_SEGUNDOS = 90;
     private static final int POSICAO_Y_HUD = 35;
     private static final int MARGEM_DIREITA_CRONOMETRO = 30;
+    private static final int MOEDAS_VITORIA_SEMIFINAL = 2;
+    private static final int MOEDAS_VITORIA_FINAL = 5;
 
     private static final Font FONTE_PLACAR = new Font(NOME_FONTE_PADRAO, Font.BOLD, 22);
 
@@ -91,8 +93,13 @@ public class EstadoPartida extends EstadoJogo {
         resultado = placar.obterResultado();
         boolean ehSemifinal = faseAtual instanceof FaseSemifinal;
 
-        if (ehSemifinal && resultado == ResultadoPartida.VITORIA) {
-            jogo.getPerfilJogador().desbloquearFinal();
+        if (resultado == ResultadoPartida.VITORIA) {
+            if (ehSemifinal) {
+                jogo.getPerfilJogador().desbloquearFinal();
+                jogo.getPerfilJogador().adicionarMoedas(MOEDAS_VITORIA_SEMIFINAL);
+            } else if (faseAtual instanceof FaseFinal) {
+                jogo.getPerfilJogador().adicionarMoedas(MOEDAS_VITORIA_FINAL);
+            }
         }
 
         jogo.trocarEstado(new EstadoResultado(

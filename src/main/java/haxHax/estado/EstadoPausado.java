@@ -36,12 +36,13 @@ public class EstadoPausado extends EstadoJogo {
 
         g.setColor(Color.WHITE);
         desenharTextoCentralizado(g, "PAUSADO", FONTE_TITULO, 0);
-        desenharTextoCentralizado(g, "'ESC' -> Continuar | 'M' -> Ir para Menu", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO);
+        desenharTextoCentralizado(g, "ESC -> Continuar | M -> Menu principal", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO);
     }
 
     @Override
     public void teclaPressionada(int codigoTecla) {
         if (codigoTecla == KeyEvent.VK_ESCAPE) {
+            partidaEmAndamento.retomarCronometro();
             jogo.trocarEstado(partidaEmAndamento);
         } else if (codigoTecla == KeyEvent.VK_M) {
             jogo.trocarEstado(new EstadoMenu(jogo));

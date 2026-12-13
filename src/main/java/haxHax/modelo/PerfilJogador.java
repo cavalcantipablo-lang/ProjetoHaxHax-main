@@ -10,7 +10,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-// Para encapsular o progresso, o saldo de moedas e o inventário de skinks do jogador
+// Encapsula o progresso, o saldo de moedas, os poderes e o inventário de skins do jogador
 public class PerfilJogador {
     public static final int NENHUMA_SKIN_EQUIPADA = -1;
 
@@ -33,15 +33,15 @@ public class PerfilJogador {
     }
 
     private void inicializarCatalogoSkins() {
-        skins.add(new Skin("Flamengo", 0,
+        skins.add(new Skin("Flamengo", 5,
                 RecursosVisuais.carregarImagem("/imagens/farda_flamengo.png")));
-        skins.add(new Skin("Palmeiras", 0,
+        skins.add(new Skin("Palmeiras", 5,
                 RecursosVisuais.carregarImagem("/imagens/farda_palmeiras.png")));
-        skins.add(new Skin("Fluminense", 0,
+        skins.add(new Skin("Fluminense", 10,
                 RecursosVisuais.carregarImagem("/imagens/farda_fluminense.png")));
-        skins.add(new Skin("Santos", 0,
+        skins.add(new Skin("Santos", 15,
                 RecursosVisuais.carregarImagem("/imagens/farda_santos.png")));
-        skins.add(new Skin("Corinthians", 0,
+        skins.add(new Skin("Corinthians", 20,
                 RecursosVisuais.carregarImagem("/imagens/farda_corinthians.png")));
     }
 
@@ -50,9 +50,18 @@ public class PerfilJogador {
     }
 
     public void adicionarMoedas(int quantidade) {
-        if (quantidade > 0) {
-            this.moedas += quantidade;
+        if (quantidade <= 0) {
+            return;
         }
+        this.moedas += quantidade;
+    }
+
+    public boolean gastarMoedas(int valor) {
+        if (valor <= 0 || this.moedas < valor) {
+            return false;
+        }
+        this.moedas -= valor;
+        return true;
     }
 
     public List<Skin> getSkins() {
@@ -87,11 +96,10 @@ public class PerfilJogador {
         }
 
         Skin skin = skins.get(indiceSkin);
-        if (skin.isComprada() || moedas < skin.getPreco()) {
+        if (skin.isComprada() || !gastarMoedas(skin.getPreco())) {
             return false;
         }
 
-        moedas -= skin.getPreco();
         skin.marcarComoComprada();
         return true;
     }
@@ -101,11 +109,10 @@ public class PerfilJogador {
     }
 
     public boolean comprarPoder(Poder poder) {
-        if (poder == null || possuiPoder(poder) || moedas < poder.getPreco()) {
+        if (poder == null || possuiPoder(poder) || !gastarMoedas(poder.getPreco())) {
             return false;
         }
 
-        moedas -= poder.getPreco();
         poderesComprados.add(poder);
         return true;
     }
@@ -114,7 +121,6 @@ public class PerfilJogador {
         return poderEquipado;
     }
 
-    // Só equipa se o poder já foi comprado
     public boolean equiparPoder(Poder poder) {
         if (!possuiPoder(poder)) {
             return false;

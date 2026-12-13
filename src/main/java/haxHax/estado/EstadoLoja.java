@@ -18,6 +18,7 @@ import java.awt.image.BufferedImage;
 public class EstadoLoja extends EstadoJogo {
     private static final String[] ABAS = {"PODERES", "SKINS"};
     private static final int ABA_PODERES = 0;
+    private static final int ABA_SKINS = 1;
 
     private static final int MARGEM_ESQUERDA = 40;
     private static final int ESPACAMENTO_ABAS = 220;
@@ -26,7 +27,7 @@ public class EstadoLoja extends EstadoJogo {
     private static final int POSICAO_Y_INDICADOR_ABA = 120;
     private static final int ALTURA_INDICADOR_ABA = 4;
     private static final int TAMANHO_ICONE_MOEDA = 40;
-    private static final int POSICAO_Y_RODAPE = 230;
+    private static final int POSICAO_Y_RODAPE = JogoHaxHax.ALTURA - 20;
 
     private static final int SKINS_VISIVEIS = 7;
     private static final int TAMANHO_SKIN = 64;
@@ -51,7 +52,7 @@ public class EstadoLoja extends EstadoJogo {
     private static final Font FONTE_CONTEUDO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 24);
     private static final Font FONTE_DESCRICAO_PODER = new Font(NOME_FONTE_PADRAO, Font.PLAIN, 15);
     private static final Font FONTE_NOME_SKIN = new Font(NOME_FONTE_PADRAO, Font.BOLD, 16);
-    private static final Font FONTE_RODAPE = new Font(NOME_FONTE_PADRAO, Font.BOLD, 18);
+    private static final Font FONTE_RODAPE = new Font(NOME_FONTE_PADRAO, Font.BOLD, 16);
 
     private final BufferedImage imagemMoeda;
     private int abaSelecionada;
@@ -83,9 +84,9 @@ public class EstadoLoja extends EstadoJogo {
         desenharConteudoAba(g);
 
         g.setColor(Color.WHITE);
-        desenharTextoCentralizado(
+        desenharTextoEmY(
                 g,
-                "Setas ↑ ↓ trocam de abas | ← → trocam de opções | ENTER comprar/equipar | ESC -> Voltar",
+                "A / D trocam de abas | ↑ ↓ poderes | ← → uniformes | ENTER comprar/equipar | ESC -> Voltar",
                 FONTE_RODAPE,
                 POSICAO_Y_RODAPE
         );
@@ -163,8 +164,11 @@ public class EstadoLoja extends EstadoJogo {
                 g.setColor(Color.WHITE);
             }
             FontMetrics metricas = g.getFontMetrics();
-            g.drawString(situacao,
-                    PAINEL_X + PAINEL_LARGURA - 30 - metricas.stringWidth(situacao), linhaY);
+            g.drawString(
+                    situacao,
+                    PAINEL_X + PAINEL_LARGURA - 30 - metricas.stringWidth(situacao),
+                    linhaY
+            );
 
             g.setFont(FONTE_DESCRICAO_PODER);
             g.setColor(Color.LIGHT_GRAY);
@@ -185,15 +189,9 @@ public class EstadoLoja extends EstadoJogo {
             acao = "ENTER para comprar";
         }
 
-        int textoY = PAINEL_Y + PAINEL_ALTURA + 30;
-        g.setColor(Color.WHITE);
-        desenharTextoEmY(g, acao, FONTE_RODAPE, textoY);
-
-        g.setColor(Color.RED);
-        desenharTextoEmY(g, mensagem, FONTE_RODAPE, textoY + 26);
+        desenharRodapeFeedback(g, acao);
     }
 
-    // Painel verde escuro semitransparente, compartilhado pelas abas de poderes e skins
     private void desenharFundoPainel(Graphics2D g) {
         Stroke tracoOriginal = g.getStroke();
 
@@ -266,8 +264,14 @@ public class EstadoLoja extends EstadoJogo {
         int valorY = nomeY + 26;
 
         if (imagemMoeda != null) {
-            g.drawImage(imagemMoeda, valorX, valorY - TAMANHO_ICONE_PRECO + 4,
-                    TAMANHO_ICONE_PRECO, TAMANHO_ICONE_PRECO, null);
+            g.drawImage(
+                    imagemMoeda,
+                    valorX,
+                    valorY - TAMANHO_ICONE_PRECO + 4,
+                    TAMANHO_ICONE_PRECO,
+                    TAMANHO_ICONE_PRECO,
+                    null
+            );
         }
         g.setColor(Color.YELLOW);
         g.drawString(valor, valorX + larguraIcone, valorY);
@@ -287,6 +291,10 @@ public class EstadoLoja extends EstadoJogo {
             acao = "ENTER para comprar";
         }
 
+        desenharRodapeFeedback(g, acao);
+    }
+
+    private void desenharRodapeFeedback(Graphics2D g, String acao) {
         int textoY = PAINEL_Y + PAINEL_ALTURA + 30;
         g.setColor(Color.WHITE);
         desenharTextoEmY(g, acao, FONTE_RODAPE, textoY);
@@ -303,12 +311,18 @@ public class EstadoLoja extends EstadoJogo {
 
     @Override
     public void teclaPressionada(int codigoTecla) {
-        if (codigoTecla == KeyEvent.VK_UP || codigoTecla == KeyEvent.VK_DOWN) {
-            trocarAba();
-        } else if (codigoTecla == KeyEvent.VK_LEFT) {
-            trocarOpcao(-1);
-        } else if (codigoTecla == KeyEvent.VK_RIGHT) {
-            trocarOpcao(1);
+        if (codigoTecla == KeyEvent.VK_A) {
+            trocarAba(-1);
+        } else if (codigoTecla == KeyEvent.VK_D) {
+            trocarAba(1);
+        } else if (codigoTecla == KeyEvent.VK_UP && abaSelecionada == ABA_PODERES) {
+            trocarPoder(-1);
+        } else if (codigoTecla == KeyEvent.VK_DOWN && abaSelecionada == ABA_PODERES) {
+            trocarPoder(1);
+        } else if (codigoTecla == KeyEvent.VK_LEFT && abaSelecionada == ABA_SKINS) {
+            trocarSkin(-1);
+        } else if (codigoTecla == KeyEvent.VK_RIGHT && abaSelecionada == ABA_SKINS) {
+            trocarSkin(1);
         } else if (codigoTecla == KeyEvent.VK_ENTER) {
             acaoEnter();
         } else if (codigoTecla == KeyEvent.VK_ESCAPE) {
@@ -316,18 +330,18 @@ public class EstadoLoja extends EstadoJogo {
         }
     }
 
-    private void trocarAba() {
-        abaSelecionada = (abaSelecionada + 1) % ABAS.length;
+    private void trocarAba(int direcao) {
+        abaSelecionada = (abaSelecionada + direcao + ABAS.length) % ABAS.length;
         mensagem = "";
     }
 
-    private void trocarOpcao(int direcao) {
-        if (abaSelecionada == ABA_PODERES) {
-            int totalPoderes = Poder.values().length;
-            poderSelecionado = (poderSelecionado + direcao + totalPoderes) % totalPoderes;
-            mensagem = "";
-            return;
-        }
+    private void trocarPoder(int direcao) {
+        int totalPoderes = Poder.values().length;
+        poderSelecionado = (poderSelecionado + direcao + totalPoderes) % totalPoderes;
+        mensagem = "";
+    }
+
+    private void trocarSkin(int direcao) {
         int total = jogo.getPerfilJogador().getSkins().size();
         skinSelecionada = (skinSelecionada + direcao + total) % total;
         ajustarJanelaVisivel();

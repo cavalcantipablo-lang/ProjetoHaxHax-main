@@ -2,11 +2,13 @@ package haxHax.estado;
 
 import haxHax.JogoHaxHax;
 import haxHax.fase.FaseSemifinal;
+import haxHax.util.RecursosVisuais;
 
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
+import java.awt.image.BufferedImage;
 
 // Tela de seleção: modo campanha e loja
 public class EstadoModos extends EstadoJogo {
@@ -16,13 +18,20 @@ public class EstadoModos extends EstadoJogo {
     private static final int DESLOCAMENTO_INICIAL_Y = -30;
     private static final int POSICAO_Y_RODAPE = 200;
 
+    private static final int MARGEM_MOEDA_X = 25;
+    private static final int MARGEM_MOEDA_Y = 20;
+    private static final int TAMANHO_ICONE_MOEDA = 36;
+
     private static final Font FONTE_OPCAO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 32);
+    private static final Font FONTE_MOEDAS = new Font(NOME_FONTE_PADRAO, Font.BOLD, 26);
     private static final Font FONTE_RODAPE = new Font(NOME_FONTE_PADRAO, Font.BOLD, 20);
 
+    private final BufferedImage imagemMoeda;
     private int indiceSelecionado;
 
     public EstadoModos(JogoHaxHax jogo) {
         super(jogo);
+        this.imagemMoeda = RecursosVisuais.carregarImagem("/imagens/moeda.png");
         this.indiceSelecionado = 0;
     }
 
@@ -35,6 +44,8 @@ public class EstadoModos extends EstadoJogo {
     public void desenhar(Graphics2D g) {
         limparTela(g, COR_FUNDO_MENU);
 
+        desenharContadorMoedas(g);
+
         for (int i = 0; i < OPCOES_MODO.length; i++) {
             boolean selecionada = (i == indiceSelecionado);
             g.setColor(selecionada ? Color.YELLOW : Color.WHITE);
@@ -44,7 +55,28 @@ public class EstadoModos extends EstadoJogo {
         }
 
         g.setColor(Color.WHITE);
-        desenharTextoCentralizado(g, "'ESC' -> Voltar", FONTE_RODAPE, POSICAO_Y_RODAPE);
+        desenharTextoCentralizado(g, "ESC -> Voltar", FONTE_RODAPE, POSICAO_Y_RODAPE);
+    }
+
+    private void desenharContadorMoedas(Graphics2D g) {
+        if (imagemMoeda != null) {
+            g.drawImage(
+                    imagemMoeda,
+                    MARGEM_MOEDA_X,
+                    MARGEM_MOEDA_Y,
+                    TAMANHO_ICONE_MOEDA,
+                    TAMANHO_ICONE_MOEDA,
+                    null
+            );
+        }
+
+        g.setFont(FONTE_MOEDAS);
+        g.setColor(Color.YELLOW);
+        g.drawString(
+                "x " + jogo.getPerfilJogador().getMoedas(),
+                MARGEM_MOEDA_X + TAMANHO_ICONE_MOEDA + 10,
+                MARGEM_MOEDA_Y + 27
+        );
     }
 
     @Override
