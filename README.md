@@ -15,11 +15,15 @@
 ![alt text](image-7.png)
 ![alt text](image-8.png)
 
+---
+
 # Integrantes
 
 * Pablo Vinícius
 * Aleckson Muniz
 * João Pedro
+
+---
 
 ## Sobre o Projeto
 
