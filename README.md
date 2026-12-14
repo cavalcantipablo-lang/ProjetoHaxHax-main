@@ -100,7 +100,7 @@ ProjetoHaxHax-main/
 │           └── imagens/                      # Sprites das skins e ícone de moeda (.png)
 ├── .gitignore
 └── README.md
-
+```
 ---
 
 ## Pré-requisitos e Instalação
