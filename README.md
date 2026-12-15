@@ -48,9 +48,12 @@ O código foi estruturado para demonstrar **baixo acoplamento**, **alta coesão*
 - **Loja, Customização e Persistência:**
   - Sistema de economia baseado em moedas por vitórias (2 por semifinal e 5 por final).
   - Catálogo de skins temáticas de clubes brasileiros (*Flamengo, Palmeiras, Fluminense, Santos e Corinthians*) para personalização visual do jogador em tempo real.
+  - - **Poderes Especiais (Consumíveis):** Habilidades de uso único ativadas pela tecla `F`, disponíveis na loja:
+    - *Barreira Defensiva:* Cria temporariamente uma barreira à frente do gol para bloquear finalizações.
+    - *Chute Certeiro:* Dispara a bola diretamente para o centro do gol adversário quando acionado dentro do alcance de chute.
   - Salvamento automático do progresso (saldo de moedas, desbloqueio da final e skins adquiridas/equipadas) no arquivo local `haxhax_save.properties`.
 - **Interface e Experiência do Usuário:**
-  - Navegação fluida entre telas via teclado, menu de pausa (`ESC`), placar dinâmico, cronômetro regressivo e tela de resultados com recompensas.
+  - Navegação fluida via teclado, menu de pausa (`ESC`), placar dinâmico, cronômetro regressivo, indicador de poder equipado no canto superior esquerdo e tela de resultados com recompensas.
 
 ---
 
@@ -61,11 +64,11 @@ O projeto foi organizado sob o pacote raiz `haxHax`, aplicando boas práticas e 
 | Padrão / Princípio | Aplicação no Projeto |
 | :--- | :--- |
 | **State Pattern** | Implementado pela hierarquia `EstadoJogo` (`EstadoMenu`, `EstadoModos`, `EstadoPartida`, `EstadoLoja`, `EstadoPausado`, `EstadoResultado`). Cada tela encapsula sua própria lógica de atualização (`atualizar()`), renderização (`renderizar()`) e tratamento de eventos de teclado, eliminando condicionais grandes demais no loop principal. |
-| **Separação de Responsabilidades (SRP)** | `PerfilJogador` isola os dados de domínio do jogador (saldo de moedas, desbloqueio da final e inventário de skins) da classe controladora da janela (`JogoHaxHax`). |
+| **Separação de Responsabilidades (SRP)** | `PerfilJogador` isola os dados do jogador (saldo de moedas, inventário de skins e poder equipado) da classe controladora da janela (`JogoHaxHax`). |
 | **Persistência Desacoplada** | `PersistenciaPerfil` isola a leitura e a gravação dos dados de progresso em `haxhax_save.properties`, carregando o perfil salvo na inicialização ou criando um estado padrão na primeira execução. |
 | **Strategy / Polimorfismo de Fases** | A abstração `Fase` (`FaseSemifinal`, `FaseFinal`) permite configurar parâmetros específicos de cada etapa do torneio sem alterar o motor da `Partida`. |
 | **Utilitário Centralizado de Assets** | `RecursosVisuais` encapsula o carregamento seguro de imagens via `getResourceAsStream`, garantindo compatibilidade tanto na execução via IDE quanto empacotado dentro de um arquivo `.jar`. |
-| **Desacoplamento de Input** | `ControleJogador` traduz eventos brutos de hardware (`KeyListener`) em intenções de movimento e chute com prevenção de travamento de teclas (*input sticking*). |
+| **Desacoplamento de Input** | `ControleJogador` traduz eventos brutos de hardware (`KeyListener`) em movimento, chute (`Espaço`/`X`) e ativação de poder (`F`) com prevenção de travamento de teclas (*input sticking*). |
 
 ---
 
@@ -99,6 +102,7 @@ ProjetoHaxHax-main/
 │       └── resources/
 │           └── imagens/                      # Sprites das skins e ícone de moeda (.png)
 ├── .gitignore
+├── haxhax_save.properties                    # Arquivo de progresso salvo automaticamente
 └── README.md
 ```
 ---
