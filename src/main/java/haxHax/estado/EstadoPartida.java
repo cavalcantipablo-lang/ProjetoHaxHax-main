@@ -21,7 +21,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
-// Responsável pela execução da partida e exibição do placar e cronômetro
+// execução da partida; placar e cronômetro
 public class EstadoPartida extends EstadoJogo {
     private static final Color COR_FUNDO_PARTIDA = new Color(20, 70, 35);
     private static final int DURACAO_PARTIDA_SEGUNDOS = 90;

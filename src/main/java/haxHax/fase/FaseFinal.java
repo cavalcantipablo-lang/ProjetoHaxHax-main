@@ -2,7 +2,7 @@ package haxHax.fase;
 
 import java.awt.Color;
 
-// Fase decisiva da campanha: campo mais compacto, gol reduzido e adversário mais rápido
+// fase final. adversário mais difícil
 public class FaseFinal extends Fase {
     private static final Color COR_GRAMADO = new Color(25, 95, 110);
 
@@ -12,7 +12,7 @@ public class FaseFinal extends Fase {
 
     @Override
     protected void configurarCenario() {
-        // Configuração da final
+        // configuração da final
     }
 
     @Override

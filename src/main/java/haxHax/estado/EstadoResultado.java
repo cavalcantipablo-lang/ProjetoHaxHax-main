@@ -48,7 +48,7 @@ public class EstadoResultado extends EstadoJogo {
 
     @Override
     public void atualizar() {
-        // A tela de resultado não possui atualização contínua
+        // a tela de resultado não possui atualização contínua
     }
 
     @Override

@@ -4,7 +4,7 @@ import java.awt.event.KeyEvent;
 import java.util.HashSet;
 import java.util.Set;
 
-// Mapeamento das teclas
+// mapeamento do teclado
 public class ControleJogador {
     private final Set<Integer> teclasPressionadas = new HashSet<>();
     private final Set<Integer> teclasDeChute = new HashSet<>();
@@ -32,7 +32,7 @@ public class ControleJogador {
         teclasDeChute.remove(codigoTecla);
     }
 
-    // Reseta as teclas
+    // resetar as teclas
     public void limparTeclas() {
         teclasPressionadas.clear();
         teclasDeChute.clear();

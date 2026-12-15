@@ -149,7 +149,7 @@ public class PersistenciaPerfil {
                 try {
                     indices.add(Integer.parseInt(limpo));
                 } catch (NumberFormatException ignored) {
-                    // Ignora entradas inválidas sem parar o loading
+                    // ignora entradas inválidas sem parar o loading
                 }
             }
         }

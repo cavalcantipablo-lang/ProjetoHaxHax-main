@@ -5,7 +5,7 @@ import haxHax.entidade.ObjetoFisico;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-// Representa a bola da partida e suas reações
+// a bola e suas reacoes
 public class Bola extends ObjetoFisico {
     private static final double RAIO_PADRAO = 10.0;
     private static final double MASSA_INVERSA = 1.0;

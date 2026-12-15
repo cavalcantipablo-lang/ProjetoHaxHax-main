@@ -10,7 +10,7 @@ import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 
-// Tela de seleção: modo campanha e loja
+// tela de seleção com modo campanha e loja
 public class EstadoModos extends EstadoJogo {
     private static final String[] OPCOES_MODO = {"Jogar campanha", "Loja"};
     private static final int OPCAO_CAMPANHA = 0;

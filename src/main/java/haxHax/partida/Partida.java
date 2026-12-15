@@ -17,7 +17,7 @@ import java.awt.Graphics2D;
 import java.awt.Stroke;
 import java.awt.image.BufferedImage;
 
-// Para organizar os elementos, a física e as regras de uma partida em campo
+// para organizar os elementos, a física e as regras em campo
 public class Partida {
     private static final double FORCA_CHUTE = 5.0;
     private static final double FORCA_CHUTE_CERTEIRO = 14.5;

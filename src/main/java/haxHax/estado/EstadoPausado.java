@@ -7,7 +7,7 @@ import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.event.KeyEvent;
 
-// Estado de pausa sobreposto à partida atual, preservando o progresso
+// estado de pausa, preserva o progresso do jogo
 public class EstadoPausado extends EstadoJogo {
     private static final Color COR_SOBREPOSICAO = new Color(0, 0, 0, 150);
     private static final int POSICAO_Y_INSTRUCAO = 50;
@@ -28,7 +28,7 @@ public class EstadoPausado extends EstadoJogo {
 
     @Override
     public void atualizar() {
-        // O jogo permanece congelado se pausado
+        // o jogo permanece congelado se pausou
     }
 
     @Override

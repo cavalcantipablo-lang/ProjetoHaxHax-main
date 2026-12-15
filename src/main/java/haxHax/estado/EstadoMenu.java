@@ -33,7 +33,7 @@ public class EstadoMenu extends EstadoJogo {
 
     @Override
     public void atualizar() {
-        // Menu estático não possui atualização contínua
+        // o menu estatico não possui atualização contínua
     }
 
     @Override

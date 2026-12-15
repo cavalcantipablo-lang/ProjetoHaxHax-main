@@ -3,7 +3,7 @@ package haxHax.fisica;
 import haxHax.entidade.ObjetoFisico;
 import haxHax.fase.Fase;
 
-// Gerencia colisões entre entidades circulares, traves e as redes
+// gerencia as colisões entre entidades, traves e as redes
 public class SistemaColisoes {
     private static final double RESTITUICAO = 0.5;
 

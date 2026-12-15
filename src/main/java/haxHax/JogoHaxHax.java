@@ -14,6 +14,7 @@ import java.awt.RenderingHints;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 
+// gerencia o game loop e delega o fluxo de execucao para o estado atual de jogo (como se comporta o padrao State)
 // Para gerenciar o game loop e delegar o fluxo de execução para o estado atual do jogo (padrão State)
 public class JogoHaxHax extends JPanel {
     public static final int LARGURA = 960;

@@ -3,7 +3,7 @@ package haxHax.fisica;
 import haxHax.bola.Bola;
 import haxHax.entidade.ObjetoFisico;
 
-// Define os limites invisíveis para as entidades
+// define os limites invisíveis para as entidades
 public class ArenaFisica {
     private static final double MARGEM_PAREDE_INVISIVEL = 30.0;
     private static final double MARGEM_ATRAS_DO_GOL = 35.0;
@@ -41,7 +41,7 @@ public class ArenaFisica {
         this.aberturaGol = aberturaGol;
     }
 
-    // Para manter os jogadores dentro da área externa visível do campo
+    // para manter os jogadores dentro dos limites visíveis
     public void limitarEntidade(ObjetoFisico entidade) {
         if (entidade == null) {
             return;
@@ -59,7 +59,7 @@ public class ArenaFisica {
         limitarAoRetangulo(entidade, minimoX, maximoX, minimoY, maximoY);
     }
 
-    // Para manter a bola dentro dos limites laterais e de fundo de campo, permitindo passagem só pelo gol
+    // para manter a bola dentro dos limites laterais do campo (exceto pelo gol)
     public void limitarBola(Bola bola) {
         if (bola == null) {
             return;

@@ -2,7 +2,6 @@ package haxHax.loja;
 
 import java.awt.image.BufferedImage;
 
-// Representa uma skin disponível
 public class Skin {
     private final String nome;
     private final int preco;

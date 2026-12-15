@@ -26,7 +26,7 @@ public class AdversarioIA {
         double golEsquerdoX = fase.getCampoX();
         double golY = fase.getGolY() + fase.getGolAltura() / 2.0;
 
-        // Se a bola estiver presa na quina, ele vai querer cruzar
+        // o malvado tava travando com a bola na quina, agora ele vai tentar tipo cruzar a bola
         boolean bolaPresaNaQuina = isBolaNaQuina(bola, fase);
         double alvoFinalX = bolaPresaNaQuina ? fase.getCampoX() + 140.0 : golEsquerdoX;
         double alvoFinalY = bolaPresaNaQuina ? fase.getCampoY() + fase.getCampoAltura() / 2.0 : golY;
@@ -65,7 +65,7 @@ public class AdversarioIA {
             return;
         }
 
-        // Verifica se o adversário já está atrás da bola em relação ao alvo
+        // vai olhar pro mal se nos ta atras da bola em relacao ao gol (o nosso
         double alinhamento = (adversario.getX() - bola.getX()) * direcaoX
                 + (adversario.getY() - bola.getY()) * direcaoY;
 
@@ -74,7 +74,7 @@ public class AdversarioIA {
             return;
         }
 
-        // Contorna a bola para ficar entre ela e o campo
+        // para ele contornar a bola e nao travar nas laterais
         double alvoX = bola.getX() + (direcaoX / distanciaGol) * DISTANCIA_CONTORNO;
         double alvoY = bola.getY() + (direcaoY / distanciaGol) * DISTANCIA_CONTORNO;
 
@@ -96,7 +96,7 @@ public class AdversarioIA {
         double centroCampoY = fase.getCampoY() + fase.getCampoAltura() / 2.0;
         double margemParede = adversario.getRaio() + 2.0;
 
-        // Evita o 'prensamento' da bola contra a quina
+        // evitar ele ficar doido na quina com a bola (tem que haver a questao do chute na coruja ficando bugado
         boolean quinaSuperior = bola.getY() < centroCampoY;
         boolean quinaEsquerda = bola.getX() < fase.getCampoX() + fase.getCampoLargura() / 2.0;
 
@@ -111,7 +111,7 @@ public class AdversarioIA {
                 fase.getCampoY() + fase.getCampoAltura() - margemParede
         );
 
-        // Se já está preparado para cruzar, avança na bola para tirá-la do canto
+        // se ele ja ta pronto para cruzar, ele vai ir para a bola para tentar tira la do canto
         if (distancia(adversario.getX() - alvoX, adversario.getY() - alvoY) < 14.0) {
             moverAte(adversario, bola.getX(), bola.getY());
         } else {
@@ -168,7 +168,7 @@ public class AdversarioIA {
             return false;
         }
 
-        // Na quina, cruza ao encostar para tirar a bola do canto em direção ao meio
+        // se na quina vai mandar para frente (campo nosso
         if (bolaPresaNaQuina) {
             return true;
         }

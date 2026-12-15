@@ -11,7 +11,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-// Encapsula o progresso, o saldo de moedas, os poderes e o inventário de skins do jogador
+// encapsula o progresso, o saldo de moedas, os poderes e o inventário de skins do jogador
 public class PerfilJogador {
     public static final int NENHUMA_SKIN_EQUIPADA = -1;
 

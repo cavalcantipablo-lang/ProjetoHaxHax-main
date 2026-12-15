@@ -2,7 +2,6 @@ package haxHax.fase;
 
 import java.awt.Color;
 
-// Primeira fase da campanha: campo amplo e gol maior
 public class FaseSemifinal extends Fase {
     private static final Color COR_GRAMADO = new Color(30, 130, 60);
 
@@ -12,6 +11,6 @@ public class FaseSemifinal extends Fase {
 
     @Override
     protected void configurarCenario() {
-        // Configuração inicial da semifinal (sem obstáculos centrais e IA padrão)
+        // configuração inicial da semifinal (IA padrão)
     }
 }

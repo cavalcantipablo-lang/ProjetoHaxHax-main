@@ -19,7 +19,7 @@ public class DetectorGol {
         double golSuperior = fase.getGolY();
         double golInferior = golSuperior + fase.getGolAltura();
 
-        // Considera o raio da bola e o tamanho das traves
+        // o raio da bolas e o tamanho das traves sao considerados
         double margemVertical = raioBola + fase.getRaioTrave();
 
         boolean dentroDaAbertura =
@@ -30,12 +30,12 @@ public class DetectorGol {
             return null;
         }
 
-        // Verifica se a bola atravessou completamente a linha esquerda
+        // atravessou a linha esquerda?
         if (bola.getX() + raioBola <= limiteEsquerdo) {
             return LadoGol.ESQUERDO;
         }
 
-        // Verifica se a bola atravessou completamente a linha direita
+        // atravessou a linha direita?
         if (bola.getX() - raioBola >= limiteDireito) {
             return LadoGol.DIREITO;
         }

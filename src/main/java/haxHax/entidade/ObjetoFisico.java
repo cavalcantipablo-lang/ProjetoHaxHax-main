@@ -5,7 +5,7 @@ import haxHax.base.Desenhavel;
 
 import java.awt.Graphics2D;
 
-// Representa qualquer corpo circular com posição, velocidade, massa e amortecimento
+// representa os corpos redondos que tenham posicao; velocidade; massa; amortecimento
 public abstract class ObjetoFisico implements Atualizavel, Desenhavel {
     private double x;
     private double y;
@@ -42,7 +42,7 @@ public abstract class ObjetoFisico implements Atualizavel, Desenhavel {
         this.velocidadeY = 0;
     }
 
-    // Atualiza a posição com base na velocidade atual e aplica o amortecimento
+    // atualiza a posicao com a velocidade atual e vai aplicar o amortecimento
     protected void integrarMovimento() {
         this.x += this.velocidadeX;
         this.y += this.velocidadeY;
@@ -51,7 +51,7 @@ public abstract class ObjetoFisico implements Atualizavel, Desenhavel {
         this.velocidadeY *= this.amortecimento;
     }
 
-    // Restringe o vetor velocidade ao limite máximo
+    // restringe o vetor velocidade
     protected void limitarVelocidade(double velocidadeMaxima) {
         double velocidadeAtual = Math.sqrt(
                 velocidadeX * velocidadeX + velocidadeY * velocidadeY

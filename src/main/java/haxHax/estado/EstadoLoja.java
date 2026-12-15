@@ -368,7 +368,7 @@ public class EstadoLoja extends EstadoJogo {
         } else if (perfil.possuiPoder(poder)) {
             perfil.equiparPoder(poder);
         } else if (!perfil.comprarPoder(poder)) {
-            mensagem = "Moedas insuficientes.";
+            mensagem = "Moedas insuficientes";
         }
     }
 
@@ -387,7 +387,7 @@ public class EstadoLoja extends EstadoJogo {
         } else if (skin.isComprada()) {
             perfil.equiparSkin(skinSelecionada);
         } else if (!perfil.comprarSkin(skinSelecionada)) {
-            mensagem = "Moedas insuficientes.";
+            mensagem = "Moedas insuficientes";
         }
     }
 }
