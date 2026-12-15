@@ -19,6 +19,12 @@ PROGRESSO E SAVE
   "haxhax_save.properties", que vai ser criado na mesma pasta após a primeira run
 - Para reiniciar o progresso do zero, apague esse arquivo com o jogo fechado
 
->
-Windows -> pesquise 'cmd' -> botão direito em Prompt de Comando -> Executar como administrador -> Sim -> assoc .jar=jarfile -> ftype jarfile="C:\Users\Vinícius\.jdks\openjdk-27.0.1.1\bin\javaw.exe" -jar "%1" %*
-<
+)
+Windows -> 
+pesquise 'cmd' -> 
+botão direito em Prompt de Comando -> 
+Executar como administrador -> 
+Sim -> 
+assoc .jar=jarfile -> 
+ftype jarfile="C:\Users\Vinícius\.jdks\openjdk-27.0.1.1\bin\javaw.exe" -jar "%1" %*
+)
