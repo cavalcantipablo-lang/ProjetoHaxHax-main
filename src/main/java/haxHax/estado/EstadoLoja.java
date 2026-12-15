@@ -42,9 +42,9 @@ public class EstadoLoja extends EstadoJogo {
     private static final int TAMANHO_ICONE_PRECO = 20;
     private static final Color COR_PAINEL = new Color(0, 70, 25, 200);
 
-    private static final int LINHA_PODER_ALTURA = 56;
+    private static final int LINHA_PODER_ALTURA = 75;
     private static final int PODER_TEXTO_X = PAINEL_X + 30;
-    private static final int PODER_PRIMEIRA_LINHA_Y = PAINEL_Y + 40;
+    private static final int PODER_PRIMEIRA_LINHA_Y = PAINEL_Y + 62;
 
     private static final Font FONTE_TITULO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 40);
     private static final Font FONTE_MOEDAS = new Font(NOME_FONTE_PADRAO, Font.BOLD, 28);

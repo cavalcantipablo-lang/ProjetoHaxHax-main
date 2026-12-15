@@ -4,6 +4,7 @@ import haxHax.entidade.ObjetoFisico;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 
 public class Adversario extends ObjetoFisico {
     private static final double RAIO_PADRAO = 14.0;
@@ -14,6 +15,7 @@ public class Adversario extends ObjetoFisico {
     private final double aceleracao;
     private final double velocidadeMaxima;
     private final Color cor;
+    private BufferedImage imagem;
 
     public Adversario(double x, double y, double aceleracao, double velocidadeMaxima) {
         super(x, y, RAIO_PADRAO, MASSA_INVERSA, AMORTECIMENTO);
@@ -21,6 +23,11 @@ public class Adversario extends ObjetoFisico {
         this.aceleracao = aceleracao;
         this.velocidadeMaxima = velocidadeMaxima;
         this.cor = Color.RED;
+        this.imagem = null;
+    }
+
+    public void setImagem(BufferedImage imagem) {
+        this.imagem = imagem;
     }
 
     public void mover(double direcaoX, double direcaoY) {
@@ -55,8 +62,12 @@ public class Adversario extends ObjetoFisico {
         int desenhoX = (int) (getX() - getRaio());
         int desenhoY = (int) (getY() - getRaio());
 
-        g.setColor(cor);
-        g.fillOval(desenhoX, desenhoY, diametro, diametro);
+        if (imagem != null) {
+            g.drawImage(imagem, desenhoX, desenhoY, diametro, diametro, null);
+        } else {
+            g.setColor(cor);
+            g.fillOval(desenhoX, desenhoY, diametro, diametro);
+        }
 
         g.setColor(Color.WHITE);
         g.drawOval(desenhoX, desenhoY, diametro, diametro);

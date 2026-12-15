@@ -179,6 +179,10 @@ public class Partida {
         jogador.setImagem(imagem);
     }
 
+    public void definirImagemAdversario(BufferedImage imagem) {
+        adversario.setImagem(imagem);
+    }
+
     public Jogador getJogador() {
         return jogador;
     }

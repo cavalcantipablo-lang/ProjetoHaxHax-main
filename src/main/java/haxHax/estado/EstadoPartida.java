@@ -10,7 +10,11 @@ import haxHax.partida.Cronometro;
 import haxHax.partida.Partida;
 import haxHax.partida.Placar;
 import haxHax.partida.ResultadoPartida;
+import haxHax.loja.Skin;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -21,6 +25,7 @@ public class EstadoPartida extends EstadoJogo {
     private static final Color COR_FUNDO_PARTIDA = new Color(20, 70, 35);
     private static final int DURACAO_PARTIDA_SEGUNDOS = 90;
     private static final int POSICAO_Y_HUD = 35;
+    private static final int MARGEM_ESQUERDA_FASE = 30;
     private static final int MARGEM_DIREITA_CRONOMETRO = 30;
     private static final int MOEDAS_VITORIA_SEMIFINAL = 2;
     private static final int MOEDAS_VITORIA_FINAL = 5;
@@ -47,10 +52,25 @@ public class EstadoPartida extends EstadoJogo {
 
     private void aplicarSkin() {
         PerfilJogador perfil = jogo.getPerfilJogador();
+        List<Skin> skins = perfil.getSkins();
         int indiceSkinEquipada = perfil.getSkinEquipada();
 
         if (perfil.isIndiceSkinValido(indiceSkinEquipada)) {
-            partida.definirImagemJogador(perfil.getSkins().get(indiceSkinEquipada).getImagem());
+            partida.definirImagemJogador(skins.get(indiceSkinEquipada).getImagem());
+        }
+
+        List<Skin> skinsDisponiveisAdversario = new ArrayList<>();
+        for (int i = 0; i < skins.size(); i++) {
+            if (i != indiceSkinEquipada && skins.get(i).getImagem() != null) {
+                skinsDisponiveisAdversario.add(skins.get(i));
+            }
+        }
+
+        if (!skinsDisponiveisAdversario.isEmpty()) {
+            Skin skinAdversario = skinsDisponiveisAdversario.get(
+                    new Random().nextInt(skinsDisponiveisAdversario.size())
+            );
+            partida.definirImagemAdversario(skinAdversario.getImagem());
         }
     }
 
@@ -115,10 +135,18 @@ public class EstadoPartida extends EstadoJogo {
     public void desenhar(Graphics2D g) {
         limparTela(g, COR_FUNDO_PARTIDA);
 
+        desenharNomeFase(g);
         desenharPlacar(g);
         desenharCronometro(g);
 
         partida.desenhar(g);
+    }
+
+    private void desenharNomeFase(Graphics2D g) {
+        g.setColor(Color.WHITE);
+        g.setFont(FONTE_PLACAR);
+
+        g.drawString(faseAtual.getNome(), MARGEM_ESQUERDA_FASE, POSICAO_Y_HUD);
     }
 
     private void desenharPlacar(Graphics2D g) {

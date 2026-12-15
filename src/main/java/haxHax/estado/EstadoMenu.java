@@ -16,6 +16,7 @@ public class EstadoMenu extends EstadoJogo {
     private static final int POSICAO_Y_TITULO_CONTROLES = 120;
     private static final int POSICAO_Y_CONTROLES_JOGO = 150;
     private static final int POSICAO_Y_CONTROLES_MENU = 175;
+    private static final int POSICAO_Y_CONTROLES_ESC = 200;
 
     private static final Font FONTE_TITULO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 30);
     private static final Font FONTE_OPCAO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 32);
@@ -58,9 +59,23 @@ public class EstadoMenu extends EstadoJogo {
         g.setColor(Color.LIGHT_GRAY);
         desenharTextoCentralizado(
                 g,
-                "Setas ou WASD -> Mover  |  ESPAÇO -> Chutar",
+                "Setas ou WASD -> Mover e mirar",
                 FONTE_CONTROLES,
                 POSICAO_Y_CONTROLES_JOGO
+        );
+
+        desenharTextoCentralizado(
+                g,
+                "ESPAÇO -> Chutar na direção do movimento",
+                FONTE_CONTROLES,
+                POSICAO_Y_CONTROLES_MENU
+        );
+
+        desenharTextoCentralizado(
+                g,
+                "Esc -> Pausar",
+                FONTE_CONTROLES,
+                POSICAO_Y_CONTROLES_ESC
         );
     }
 

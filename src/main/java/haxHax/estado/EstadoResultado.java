@@ -18,15 +18,18 @@ public class EstadoResultado extends EstadoJogo {
     private static final int POSICAO_Y_INSTRUCAO_PRIMARIA = 90;
     private static final int POSICAO_Y_INSTRUCAO_SECUNDARIA = 125;
     private static final int POSICAO_Y_RECOMPENSA = 45;
+    private static final int POSICAO_Y_AVISO = 170;
 
     private static final Font FONTE_TITULO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 42);
     private static final Font FONTE_PLACAR = new Font(NOME_FONTE_PADRAO, Font.BOLD, 28);
     private static final Font FONTE_INSTRUCAO = new Font(NOME_FONTE_PADRAO, Font.PLAIN, 18);
+    private static final Font FONTE_AVISO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 16);
 
     private final ResultadoPartida resultado;
     private final int golsJogador;
     private final int golsAdversario;
     private final boolean resultadoSemifinal;
+    private boolean confirmandoSaida;
 
     public EstadoResultado(
             JogoHaxHax jogo,
@@ -40,6 +43,7 @@ public class EstadoResultado extends EstadoJogo {
         this.golsJogador = golsJogador;
         this.golsAdversario = golsAdversario;
         this.resultadoSemifinal = resultadoSemifinal;
+        this.confirmandoSaida = false;
     }
 
     @Override
@@ -84,6 +88,7 @@ public class EstadoResultado extends EstadoJogo {
         if (isEmpate()) {
             desenharTextoCentralizado(g, "ESC -> Jogar novamente", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_PRIMARIA);
             desenharTextoCentralizado(g, "M -> Menu principal", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_SECUNDARIA);
+            desenharAvisoSaida(g, "M");
             return;
         }
 
@@ -94,6 +99,22 @@ public class EstadoResultado extends EstadoJogo {
 
         desenharTextoCentralizado(g, "ENTER -> Continuar", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_PRIMARIA);
         desenharTextoCentralizado(g, "ESC -> Menu principal", FONTE_INSTRUCAO, POSICAO_Y_INSTRUCAO_SECUNDARIA);
+        desenharAvisoSaida(g, "ESC");
+    }
+
+    private void desenharAvisoSaida(Graphics2D g, String teclaConfirmacao) {
+        if (!confirmandoSaida) {
+            return;
+        }
+
+        g.setColor(Color.RED);
+        desenharTextoCentralizado(
+                g,
+                "Você vai perder o progresso obtido! Tem certeza?",
+                FONTE_AVISO,
+                POSICAO_Y_AVISO
+        );
+        g.setColor(Color.WHITE);
     }
 
     private boolean isDerrota() {
@@ -134,7 +155,7 @@ public class EstadoResultado extends EstadoJogo {
             if (codigoTecla == KeyEvent.VK_ESCAPE) {
                 reiniciarFaseEmpatada();
             } else if (codigoTecla == KeyEvent.VK_M) {
-                jogo.trocarEstado(new EstadoMenu(jogo));
+                tentarVoltarAoMenu();
             }
             return;
         }
@@ -155,6 +176,14 @@ public class EstadoResultado extends EstadoJogo {
                 jogo.trocarEstado(new EstadoModos(jogo));
             }
         } else if (codigoTecla == KeyEvent.VK_ESCAPE) {
+            tentarVoltarAoMenu();
+        }
+    }
+
+    private void tentarVoltarAoMenu() {
+        if (!confirmandoSaida) {
+            confirmandoSaida = true;
+        } else {
             jogo.trocarEstado(new EstadoMenu(jogo));
         }
     }
