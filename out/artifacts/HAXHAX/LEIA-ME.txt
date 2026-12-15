@@ -12,7 +12,7 @@ COMO EXECUTAR
    java -jar HAXHAX.jar
 
 CONTROLES
-- Partida: Setas ou WASD (Mover) | ESPAÇO (Chutar) | ESC (Pausar)
+- Partida: Setas ou WASD (Mover) | ESPAÇO (Chutar) | ESC (Pausar) | F (Poder)
 
 PROGRESSO E SAVE
 - Suas moedas, uniformes e poderes são salvos automaticamente no arquivo
