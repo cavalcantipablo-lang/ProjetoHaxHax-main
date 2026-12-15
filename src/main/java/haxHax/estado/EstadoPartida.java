@@ -11,6 +11,7 @@ import haxHax.partida.Partida;
 import haxHax.partida.Placar;
 import haxHax.partida.ResultadoPartida;
 import haxHax.loja.Skin;
+import haxHax.loja.Poder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,11 @@ public class EstadoPartida extends EstadoJogo {
     private static final int MARGEM_DIREITA_CRONOMETRO = 30;
     private static final int MOEDAS_VITORIA_SEMIFINAL = 2;
     private static final int MOEDAS_VITORIA_FINAL = 5;
+    private static final int POSICAO_Y_PODER_HUD = 58;
 
+    private final Poder poderDaPartida;
+
+    private static final Font FONTE_PODER_HUD = new Font(NOME_FONTE_PADRAO, Font.PLAIN, 15);
     private static final Font FONTE_PLACAR = new Font(NOME_FONTE_PADRAO, Font.BOLD, 22);
 
     private Fase faseAtual;
@@ -46,6 +51,7 @@ public class EstadoPartida extends EstadoJogo {
         this.placar = new Placar();
         this.cronometro = new Cronometro(DURACAO_PARTIDA_SEGUNDOS);
         this.cronometro.iniciar();
+        this.poderDaPartida = jogo.getPerfilJogador().getPoderEquipado();
 
         aplicarSkin();
     }
@@ -91,6 +97,7 @@ public class EstadoPartida extends EstadoJogo {
         }
 
         partida.atualizar();
+        verificarUsoPoder();
         cronometro.atualizar();
 
         LadoGol gol = partida.consumirGol();
@@ -106,6 +113,24 @@ public class EstadoPartida extends EstadoJogo {
 
         if (cronometro.isFinalizado()) {
             encerrarPartida();
+        }
+    }
+
+    private void verificarUsoPoder() {
+        if (!partida.consumirPoderJogador()) {
+            return;
+        }
+
+        PerfilJogador perfil = jogo.getPerfilJogador();
+        Poder equipado = perfil.getPoderEquipado();
+
+        if (equipado == Poder.BARREIRA_DEFENSIVA && partida.ativarBarreiraDefensiva()) {
+            perfil.consumirPoderEquipado();
+        } else if (equipado == Poder.CHUTE_CERTEIRO) {
+            partida.ativarIndicadorAlcanceChute();
+            if (partida.ativarChuteCerteiro()) {
+                perfil.consumirPoderEquipado();
+            }
         }
     }
 
@@ -136,10 +161,21 @@ public class EstadoPartida extends EstadoJogo {
         limparTela(g, COR_FUNDO_PARTIDA);
 
         desenharNomeFase(g);
+        desenharIndicadorPoder(g);
         desenharPlacar(g);
         desenharCronometro(g);
 
         partida.desenhar(g);
+    }
+
+    private void desenharIndicadorPoder(Graphics2D g) {
+        String nomeExibido = (poderDaPartida != null) ? poderDaPartida.getNome() : "Poder";
+        int quantidadeRestante = (jogo.getPerfilJogador().getPoderEquipado() != null) ? 1 : 0;
+        String texto = nomeExibido + " (" + quantidadeRestante + ")";
+
+        g.setFont(FONTE_PODER_HUD);
+        g.setColor(quantidadeRestante > 0 ? Color.YELLOW : Color.LIGHT_GRAY);
+        g.drawString(texto, MARGEM_ESQUERDA_FASE, POSICAO_Y_PODER_HUD);
     }
 
     private void desenharNomeFase(Graphics2D g) {

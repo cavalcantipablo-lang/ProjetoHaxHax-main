@@ -4,14 +4,19 @@ import java.awt.event.KeyEvent;
 import java.util.HashSet;
 import java.util.Set;
 
-// Mapeamento do estado das teclas
+// Mapeamento das teclas
 public class ControleJogador {
     private final Set<Integer> teclasPressionadas = new HashSet<>();
     private final Set<Integer> teclasDeChute = new HashSet<>();
 
     private boolean chuteSolicitado;
+    private boolean poderSolicitado;
 
     public void teclaPressionada(int codigoTecla) {
+        if (codigoTecla == KeyEvent.VK_F && !teclasPressionadas.contains(KeyEvent.VK_F)) {
+            poderSolicitado = true;
+        }
+
         teclasPressionadas.add(codigoTecla);
 
         if (ehTeclaDeChute(codigoTecla)) {
@@ -27,11 +32,12 @@ public class ControleJogador {
         teclasDeChute.remove(codigoTecla);
     }
 
-    // Reseta o estado das teclas
+    // Reseta as teclas
     public void limparTeclas() {
         teclasPressionadas.clear();
         teclasDeChute.clear();
         chuteSolicitado = false;
+        poderSolicitado = false;
     }
 
     public double getMovimentoX() {
@@ -69,6 +75,12 @@ public class ControleJogador {
     public boolean consumirChute() {
         boolean solicitado = chuteSolicitado;
         chuteSolicitado = false;
+        return solicitado;
+    }
+
+    public boolean consumirPoder() {
+        boolean solicitado = poderSolicitado;
+        poderSolicitado = false;
         return solicitado;
     }
 

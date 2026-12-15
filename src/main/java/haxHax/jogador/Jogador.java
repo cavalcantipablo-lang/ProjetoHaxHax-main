@@ -34,6 +34,10 @@ public class Jogador extends ObjetoFisico {
         this.ultimaDirecaoY = 0;
     }
 
+    public boolean consumirPoder() {
+        return controle.consumirPoder();
+    }
+
     public void setImagem(BufferedImage imagem) {
         this.imagem = imagem;
     }

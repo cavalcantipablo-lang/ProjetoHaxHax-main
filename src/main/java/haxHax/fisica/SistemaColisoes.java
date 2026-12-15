@@ -80,6 +80,27 @@ public class SistemaColisoes {
         resolverColisaoComParedeVertical(objeto, direita + profundidade, golSuperior, golInferior, false);
     }
 
+    public void resolverColisaoComBarreiraDefensiva(ObjetoFisico bola, Fase fase) {
+        if (bola == null || fase == null) {
+            return;
+        }
+
+        double linhaGolEsquerdo = fase.getCampoX();
+        double golSuperior = fase.getGolY();
+        double golInferior = golSuperior + fase.getGolAltura();
+
+        resolverColisaoComSegmento(bola, linhaGolEsquerdo, golSuperior, linhaGolEsquerdo, golInferior);
+
+        // Quicagem da bola na barreira
+        double diferencaX = Math.abs(bola.getX() - linhaGolEsquerdo);
+        if (diferencaX <= bola.getRaio() + 0.5
+                && bola.getY() >= golSuperior
+                && bola.getY() <= golInferior
+                && bola.getVelocidadeX() <= 0) {
+            bola.setVelocidadeX(Math.max(1.5, Math.abs(bola.getVelocidadeX()) * RESTITUICAO));
+        }
+    }
+
     public void resolverColisoesComTraves(ObjetoFisico objeto, Fase fase) {
         if (objeto == null || fase == null) {
             return;

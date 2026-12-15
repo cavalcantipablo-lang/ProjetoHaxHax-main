@@ -161,6 +161,17 @@ public class PerfilJogador {
         return true;
     }
 
+    public boolean consumirPoderEquipado() {
+        if (this.poderEquipado == null) {
+            return false;
+        }
+
+        this.poderesComprados.remove(this.poderEquipado);
+        this.poderEquipado = null;
+        salvarAlteracoes();
+        return true;
+    }
+
     public Set<Poder> getPoderesComprados() {
         return Collections.unmodifiableSet(poderesComprados);
     }

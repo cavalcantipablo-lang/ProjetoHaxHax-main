@@ -17,6 +17,7 @@ public class EstadoMenu extends EstadoJogo {
     private static final int POSICAO_Y_CONTROLES_JOGO = 150;
     private static final int POSICAO_Y_CONTROLES_MENU = 175;
     private static final int POSICAO_Y_CONTROLES_ESC = 200;
+    private static final int POSICAO_Y_CONTROLES_PODER = 225;
 
     private static final Font FONTE_TITULO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 30);
     private static final Font FONTE_OPCAO = new Font(NOME_FONTE_PADRAO, Font.BOLD, 32);
@@ -76,6 +77,13 @@ public class EstadoMenu extends EstadoJogo {
                 "Esc -> Pausar",
                 FONTE_CONTROLES,
                 POSICAO_Y_CONTROLES_ESC
+        );
+
+        desenharTextoCentralizado(
+                g,
+                "F -> Usar poder (se houver)",
+                FONTE_CONTROLES,
+                POSICAO_Y_CONTROLES_PODER
         );
     }
 

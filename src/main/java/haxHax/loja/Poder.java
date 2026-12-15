@@ -2,8 +2,8 @@ package haxHax.loja;
 
 // Poderes que o jogador pode comprar na loja e usar durante a partida
 public enum Poder {
-    BARREIRA_DEFENSIVA("Barreira Defensiva", 10, "Cria uma parede temporária diante do seu gol."),
-    CHUTE_CERTEIRO("Chute Certeiro", 20, "Chuta direto ao gol.");
+    BARREIRA_DEFENSIVA("Barreira Defensiva", 10, "Cria uma parede temporária diante do seu gol"),
+    CHUTE_CERTEIRO("Chute Certeiro", 20, "Chuta direto ao centro do gol");
 
     private final String nome;
     private final int preco;
